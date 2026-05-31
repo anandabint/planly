@@ -7,6 +7,7 @@ import '../models/group_totals.dart';
 import '../models/item.dart';
 import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
+import '../services/photo_service.dart';
 import '../utils/currency.dart';
 import '../utils/group_export.dart';
 import 'group_form_screen.dart';
@@ -190,7 +191,7 @@ class _ItemTile extends ConsumerWidget {
       confirmDismiss: (_) async {
         final messenger = ScaffoldMessenger.of(context);
         await controller.delete(item.id);
-        messenger.showSnackBar(
+        final snackBar = messenger.showSnackBar(
           SnackBar(
             content: Text('"${item.name}" dihapus'),
             action: SnackBarAction(
@@ -199,6 +200,16 @@ class _ItemTile extends ConsumerWidget {
             ),
           ),
         );
+        // Buang file foto hanya jika penghapusan tidak diurungkan, supaya undo
+        // tetap mengembalikan item lengkap dengan fotonya.
+        final photoPath = item.photoPath;
+        if (photoPath != null) {
+          snackBar.closed.then((reason) {
+            if (reason != SnackBarClosedReason.action) {
+              PhotoService.deletePhoto(photoPath);
+            }
+          });
+        }
         return false;
       },
       child: ListTile(
@@ -208,9 +219,22 @@ class _ItemTile extends ConsumerWidget {
               controller.setPaid(item.id, value ?? false),
         ),
         title: Text(item.name, style: paidStyle),
-        trailing: Text(
-          formatRupiah(item.cost),
-          style: paidStyle ?? Theme.of(context).textTheme.bodyLarge,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (item.photoPath != null) ...[
+              Icon(
+                Icons.photo_camera_outlined,
+                size: 18,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              formatRupiah(item.cost),
+              style: paidStyle ?? Theme.of(context).textTheme.bodyLarge,
+            ),
+          ],
         ),
         onTap: () => Navigator.push(
           context,

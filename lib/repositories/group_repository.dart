@@ -35,9 +35,11 @@ class GroupRepository {
   ///
   /// Grup baru memakai judul "judul-asli (Salinan)", ID baru, dan mewarisi
   /// warna label grup asal. Tiap item disalin dengan ID & groupId baru,
-  /// [Item.isPaid] direset ke false, serta tenggat dan seluruh flag pengingat
-  /// dikosongkan (dueDate null, remindH7/H3/H1/H0 false) sehingga salinan tidak
-  /// menjadwalkan notifikasi apa pun. Nama, biaya, dan sortOrder dipertahankan.
+  /// [Item.isPaid] direset ke false, tenggat dan seluruh flag pengingat
+  /// dikosongkan (dueDate null, remindH7/H3/H1/H0 false), serta foto bukti
+  /// bayar dilepas (salinan yang belum dibayar belum punya bukti, sekaligus
+  /// mencegah dua item berbagi satu file). Nama, biaya, dan sortOrder
+  /// dipertahankan.
   ///
   /// Mengembalikan ID grup baru, atau null jika grup asal tidak ditemukan.
   Future<String?> duplicateGroup(String groupId) async {
@@ -63,6 +65,7 @@ class GroupRepository {
           remindH3: false,
           remindH1: false,
           remindH0: false,
+          clearPhoto: true,
         ),
       );
     }

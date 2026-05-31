@@ -2,6 +2,7 @@ import 'package:hive/hive.dart';
 
 import '../models/item.dart';
 import '../services/notification_service.dart';
+import '../services/photo_service.dart';
 
 /// Akses CRUD untuk [Item] di Hive. Disimpan dengan key = [Item.id].
 class ItemRepository {
@@ -33,21 +34,28 @@ class ItemRepository {
   }
 
   /// Hapus satu item beserta seluruh pengingatnya.
+  ///
+  /// Sengaja TIDAK menghapus file foto di sini: penghapusan satu item di layar
+  /// detail bisa diurungkan (undo), jadi pembersihan foto dilakukan oleh layar
+  /// itu setelah jendela undo lewat. Penghapusan permanen (cascade grup) di
+  /// [deleteByGroup] tetap membuang fotonya.
   Future<void> delete(String id) async {
     await _box.delete(id);
     await NotificationService.cancelItemReminders(id);
   }
 
   /// Hapus semua item milik sebuah grup (dipakai untuk cascade delete grup).
-  /// Pengingat tiap item ikut dibatalkan agar tidak ada notifikasi yatim.
+  /// Pengingat tiap item dibatalkan dan file fotonya dihapus agar tidak ada
+  /// notifikasi maupun file yatim.
   Future<void> deleteByGroup(String groupId) async {
-    final keys = _box.values
-        .where((i) => i.groupId == groupId)
-        .map((i) => i.id)
-        .toList();
-    await _box.deleteAll(keys);
-    for (final id in keys) {
-      await NotificationService.cancelItemReminders(id);
+    final items = _box.values.where((i) => i.groupId == groupId).toList();
+    await _box.deleteAll(items.map((i) => i.id).toList());
+    for (final item in items) {
+      await NotificationService.cancelItemReminders(item.id);
+      final photoPath = item.photoPath;
+      if (photoPath != null) {
+        await PhotoService.deletePhoto(photoPath);
+      }
     }
   }
 

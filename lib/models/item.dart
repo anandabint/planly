@@ -50,6 +50,10 @@ class Item {
   @HiveField(10)
   final bool remindH0;
 
+  /// Path file foto bukti bayar di app directory. Null artinya tanpa lampiran.
+  @HiveField(11)
+  final String? photoPath;
+
   const Item({
     required this.id,
     required this.groupId,
@@ -62,6 +66,7 @@ class Item {
     this.remindH3 = false,
     this.remindH1 = false,
     this.remindH0 = false,
+    this.photoPath,
   });
 
   /// True jika item ini ikut diperhitungkan dalam total
@@ -70,9 +75,9 @@ class Item {
 
   /// Salin item dengan sebagian field diubah.
   ///
-  /// Karena [cost] dan [dueDate] boleh null, set [clearCost]/[clearDueDate] ke
-  /// true untuk mengosongkannya. Mengisi nilai sekaligus flag clear-nya tidak
-  /// diperbolehkan.
+  /// Karena [cost], [dueDate], dan [photoPath] boleh null, set
+  /// [clearCost]/[clearDueDate]/[clearPhoto] ke true untuk mengosongkannya.
+  /// Mengisi nilai sekaligus flag clear-nya tidak diperbolehkan.
   Item copyWith({
     String? id,
     String? groupId,
@@ -87,6 +92,8 @@ class Item {
     bool? remindH3,
     bool? remindH1,
     bool? remindH0,
+    String? photoPath,
+    bool clearPhoto = false,
   }) {
     assert(
       !(clearCost && cost != null),
@@ -95,6 +102,10 @@ class Item {
     assert(
       !(clearDueDate && dueDate != null),
       'Jangan set dueDate sekaligus clearDueDate.',
+    );
+    assert(
+      !(clearPhoto && photoPath != null),
+      'Jangan set photoPath sekaligus clearPhoto.',
     );
     return Item(
       id: id ?? this.id,
@@ -108,6 +119,7 @@ class Item {
       remindH3: remindH3 ?? this.remindH3,
       remindH1: remindH1 ?? this.remindH1,
       remindH0: remindH0 ?? this.remindH0,
+      photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
     );
   }
 
@@ -116,7 +128,7 @@ class Item {
       'Item(id: $id, groupId: $groupId, name: $name, cost: $cost, '
       'isPaid: $isPaid, sortOrder: $sortOrder, dueDate: $dueDate, '
       'remindH7: $remindH7, remindH3: $remindH3, remindH1: $remindH1, '
-      'remindH0: $remindH0)';
+      'remindH0: $remindH0, photoPath: $photoPath)';
 
   @override
   bool operator ==(Object other) =>
@@ -132,7 +144,8 @@ class Item {
           other.remindH7 == remindH7 &&
           other.remindH3 == remindH3 &&
           other.remindH1 == remindH1 &&
-          other.remindH0 == remindH0;
+          other.remindH0 == remindH0 &&
+          other.photoPath == photoPath;
 
   @override
   int get hashCode => Object.hash(
@@ -147,5 +160,6 @@ class Item {
         remindH3,
         remindH1,
         remindH0,
+        photoPath,
       );
 }

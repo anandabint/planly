@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/item_controller.dart';
 import '../models/item.dart';
+import '../services/photo_service.dart';
 
 /// Form tambah / edit item. Jika [item] diisi, layar dalam mode edit.
 class ItemFormScreen extends ConsumerStatefulWidget {
@@ -27,6 +30,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   bool _remindH1 = false;
   bool _remindH0 = false;
 
+  /// Foto yang akan disimpan (path di app directory), null = tanpa foto.
+  String? _photoPath;
+
+  /// Foto milik item saat form dibuka; dipakai untuk tahu file mana yang
+  /// boleh dibuang (yang lama saat diganti, atau yang baru saat batal).
+  String? _initialPhotoPath;
+
+  /// True setelah berhasil disimpan, agar dispose tidak ikut menghapus foto.
+  bool _saved = false;
+
   bool get _isEditing => widget.item != null;
 
   @override
@@ -40,10 +53,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     _remindH3 = widget.item?.remindH3 ?? false;
     _remindH1 = widget.item?.remindH1 ?? false;
     _remindH0 = widget.item?.remindH0 ?? false;
+    _photoPath = widget.item?.photoPath;
+    _initialPhotoPath = widget.item?.photoPath;
   }
 
   @override
   void dispose() {
+    // Keluar tanpa menyimpan: buang foto baru yang sudah terlanjur dicopy
+    // ke app directory tapi belum jadi milik item mana pun.
+    if (!_saved &&
+        _photoPath != null &&
+        _photoPath != _initialPhotoPath) {
+      PhotoService.deletePhoto(_photoPath!);
+    }
     _nameController.dispose();
     _costController.dispose();
     super.dispose();
@@ -79,12 +101,63 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     });
   }
 
+  /// Pilih sumber foto (kamera/galeri) lewat bottom sheet.
+  Future<void> _showPhotoSourceSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Kamera'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickPhoto(fromCamera: true);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeri'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickPhoto(fromCamera: false);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickPhoto({required bool fromCamera}) async {
+    final path = fromCamera
+        ? await PhotoService.pickFromCamera()
+        : await PhotoService.pickFromGallery();
+    if (path == null) return; // Dibatalkan pengguna.
+    await _setPhoto(path);
+  }
+
+  /// Setel foto terpilih ke [newPath] (null untuk menghapus). File baru yang
+  /// belum tersimpan dan kini ditinggalkan langsung dibuang agar tak menumpuk.
+  Future<void> _setPhoto(String? newPath) async {
+    final current = _photoPath;
+    if (current != null &&
+        current != _initialPhotoPath &&
+        current != newPath) {
+      await PhotoService.deletePhoto(current);
+    }
+    if (mounted) setState(() => _photoPath = newPath);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final name = _nameController.text.trim();
     final costText = _costController.text.trim();
     final cost = costText.isEmpty ? null : int.tryParse(costText);
     final hasDue = _dueDate != null;
+    final hasPhoto = _photoPath != null;
 
     final notifier = ref.read(itemControllerProvider.notifier);
     if (_isEditing) {
@@ -99,6 +172,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         remindH3: hasDue && _remindH3,
         remindH1: hasDue && _remindH1,
         remindH0: hasDue && _remindH0,
+        photoPath: _photoPath,
+        clearPhoto: !hasPhoto,
       );
     } else {
       await notifier.add(
@@ -110,8 +185,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         remindH3: hasDue && _remindH3,
         remindH1: hasDue && _remindH1,
         remindH0: hasDue && _remindH0,
+        photoPath: _photoPath,
       );
     }
+    // Foto lama yang sudah diganti/dihapus dibuang setelah perubahan tersimpan.
+    final initial = _initialPhotoPath;
+    if (initial != null && initial != _photoPath) {
+      await PhotoService.deletePhoto(initial);
+    }
+    _saved = true;
     if (mounted) Navigator.pop(context);
   }
 
@@ -165,6 +247,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ),
             const SizedBox(height: 24),
             _buildReminderSection(context),
+            const SizedBox(height: 24),
+            _buildPhotoSection(context),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _save,
@@ -245,6 +329,67 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             onChanged: (v) => setState(() => _remindH0 = v),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildPhotoSection(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Foto bukti bayar', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (_photoPath == null)
+          OutlinedButton.icon(
+            onPressed: _showPhotoSourceSheet,
+            icon: const Icon(Icons.add_a_photo_outlined),
+            label: const Text('Tambah Foto'),
+          )
+        else
+          _buildPhotoPreview(context),
+      ],
+    );
+  }
+
+  Widget _buildPhotoPreview(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.file(
+            File(_photoPath!),
+            width: double.infinity,
+            height: 220,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stack) => Container(
+              width: double.infinity,
+              height: 220,
+              color: scheme.surfaceContainerHighest,
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.broken_image_outlined,
+                size: 48,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: Material(
+            color: Colors.black54,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              tooltip: 'Hapus foto',
+              onPressed: () => _setPhoto(null),
+            ),
+          ),
+        ),
       ],
     );
   }
