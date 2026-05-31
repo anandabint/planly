@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -10,10 +11,16 @@ import 'services/notification_service.dart';
 import 'theme/app_colors.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+
+  // Pertahankan splash native hingga inisialisasi data selesai.
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   final boxes = await initHive();
   await NotificationService.init();
+
+  // Inisialisasi selesai — lepas splash agar UI utama tampil.
+  FlutterNativeSplash.remove();
 
   runApp(
     ProviderScope(
