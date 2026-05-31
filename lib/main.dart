@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'controllers/settings_controller.dart';
 import 'data/hive_setup.dart';
@@ -70,7 +69,10 @@ ThemeData _lightTheme() {
     outline: AppColors.border,
   );
 
-  final textTheme = GoogleFonts.dmSansTextTheme().apply(
+  // Font DM Sans di-bundle sebagai asset lokal (lihat pubspec.yaml) sehingga
+  // tidak perlu koneksi internet untuk memuat font.
+  final textTheme = ThemeData.light().textTheme.apply(
+    fontFamily: 'DM Sans',
     bodyColor: AppColors.textPrimary,
     displayColor: AppColors.textPrimary,
   );
@@ -87,7 +89,8 @@ ThemeData _lightTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.dmSans(
+      titleTextStyle: const TextStyle(
+        fontFamily: 'DM Sans',
         color: AppColors.primary,
         fontSize: 20,
         fontWeight: FontWeight.bold,
@@ -140,9 +143,9 @@ ThemeData _darkTheme() {
       seedColor: AppColors.primary,
       brightness: Brightness.dark,
     ).copyWith(secondary: AppColors.secondary),
-    textTheme: GoogleFonts.dmSansTextTheme(
-      ThemeData(brightness: Brightness.dark).textTheme,
-    ),
+    textTheme: ThemeData(brightness: Brightness.dark)
+        .textTheme
+        .apply(fontFamily: 'DM Sans'),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
