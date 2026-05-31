@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import 'finance_screen.dart';
 import 'group_list_screen.dart';
 import 'setting_screen.dart';
+import 'tasks_screen.dart';
 
 /// Shell utama aplikasi: [BottomNavigationBar] dengan 4 tab.
 ///
@@ -21,7 +22,7 @@ class _MainShellState extends State<MainShell> {
   int _index = 2;
 
   static const _tabs = <Widget>[
-    _ComingSoon(title: 'Tasks', icon: Icons.checklist_outlined),
+    TasksScreen(),
     FinanceScreen(),
     GroupListScreen(),
     SettingScreen(),
@@ -82,35 +83,6 @@ class _NavIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Icon(icon),
-    );
-  }
-}
-
-/// Placeholder untuk tab yang belum dikembangkan ("Segera hadir").
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.title, required this.icon});
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 64, color: color),
-            const SizedBox(height: 16),
-            Text(
-              'Segera hadir',
-              style: TextStyle(color: color, fontSize: 16),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

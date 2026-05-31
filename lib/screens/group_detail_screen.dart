@@ -122,6 +122,7 @@ class GroupDetailScreen extends ConsumerWidget {
                 return ListView.builder(
                   padding: const EdgeInsets.only(top: 4, bottom: 16),
                   itemCount: items.length,
+
                   itemBuilder: (context, index) =>
                       _ItemTile(item: items[index]),
                 );
