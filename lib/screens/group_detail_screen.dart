@@ -121,6 +121,7 @@ class GroupDetailScreen extends ConsumerWidget {
                 return ListView.separated(
                   itemCount: items.length,
                   separatorBuilder: (context, index) => const Divider(height: 1),
+
                   itemBuilder: (context, index) =>
                       _ItemTile(item: items[index]),
                 );

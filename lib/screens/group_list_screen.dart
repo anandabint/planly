@@ -20,7 +20,7 @@ class GroupListScreen extends ConsumerWidget {
     final groupsAsync = ref.watch(groupsStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Keperluan')),
+      appBar: AppBar(title: const Text('Planly')),
       body: Column(
         children: [
           const _HeaderCard(),

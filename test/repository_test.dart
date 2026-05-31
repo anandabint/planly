@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:keperluan/models/group.dart';
-import 'package:keperluan/models/item.dart';
-import 'package:keperluan/repositories/group_repository.dart';
-import 'package:keperluan/repositories/item_repository.dart';
+import 'package:planly/models/group.dart';
+import 'package:planly/models/item.dart';
+import 'package:planly/repositories/group_repository.dart';
+import 'package:planly/repositories/item_repository.dart';
 
 void main() {
   late Directory tempDir;

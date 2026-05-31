@@ -9,11 +9,14 @@ const String groupsBoxName = 'groups';
 /// Nama box untuk item keperluan.
 const String itemsBoxName = 'items';
 
+/// Nama box untuk preferensi aplikasi (dark mode, notifikasi, dll).
+const String settingsBoxName = 'settings';
+
 /// Inisialisasi Hive: registrasi adapter dan buka semua box.
 ///
 /// Dipanggil sekali di [main] sebelum `runApp`. Mengembalikan box yang sudah
 /// terbuka supaya bisa di-inject ke Riverpod lewat override provider.
-Future<({Box<Group> groups, Box<Item> items})> initHive() async {
+Future<({Box<Group> groups, Box<Item> items, Box settings})> initHive() async {
   await Hive.initFlutter();
 
   // typeId harus konsisten dengan anotasi @HiveType di model.
@@ -22,6 +25,8 @@ Future<({Box<Group> groups, Box<Item> items})> initHive() async {
 
   final groups = await Hive.openBox<Group>(groupsBoxName);
   final items = await Hive.openBox<Item>(itemsBoxName);
+  // Box preferensi: nilai primitif (bool/int) tanpa adapter khusus.
+  final settings = await Hive.openBox(settingsBoxName);
 
-  return (groups: groups, items: items);
+  return (groups: groups, items: items, settings: settings);
 }

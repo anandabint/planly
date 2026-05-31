@@ -14,3 +14,9 @@ final groupsBoxProvider = Provider<Box<Group>>((ref) {
 final itemsBoxProvider = Provider<Box<Item>>((ref) {
   throw UnimplementedError('itemsBoxProvider harus di-override di main()');
 });
+
+/// Box preferensi aplikasi (key-value untuk dark mode, notifikasi, dll).
+/// Lihat catatan pada [groupsBoxProvider].
+final settingsBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('settingsBoxProvider harus di-override di main()');
+});

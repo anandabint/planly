@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/group.dart';
 import '../models/group_totals.dart';
 import '../models/item.dart';
+import 'currency.dart';
 
 /// Buat file `.xlsx` untuk satu grup dan simpan ke app directory.
 ///
@@ -22,9 +23,36 @@ Future<String> exportGroupToExcel(Group group, List<Item> items) async {
   if (defaultSheet != sheetName) {
     excel.rename(defaultSheet, sheetName);
   }
-  final sheet = excel[sheetName];
+  _writeGroupSheet(excel[sheetName], items);
 
-  // Baris header.
+  return _saveWorkbook(excel, _safeFileName(group.title));
+}
+
+/// Buat satu file `.xlsx` berisi SEMUA grup, satu sheet per grup.
+///
+/// [entries] adalah pasangan grup beserta itemnya. Mengembalikan path file.
+Future<String> exportAllGroupsToExcel(
+  List<({Group group, List<Item> items})> entries,
+) async {
+  final excel = Excel.createExcel();
+  final defaultSheet = excel.getDefaultSheet() ?? excel.tables.keys.first;
+
+  final usedNames = <String>{};
+  for (final entry in entries) {
+    final name = _uniqueSheetName(entry.group.title, usedNames);
+    _writeGroupSheet(excel[name], entry.items);
+  }
+
+  // Hapus sheet default bawaan kalau tidak terpakai oleh grup mana pun.
+  if (!usedNames.contains(defaultSheet) && excel.tables.length > 1) {
+    excel.delete(defaultSheet);
+  }
+
+  return _saveWorkbook(excel, 'Planly - Semua Grup');
+}
+
+/// Tulis header, baris data (urut sortOrder), dan footer total ke [sheet].
+void _writeGroupSheet(Sheet sheet, List<Item> items) {
   sheet.appendRow([
     TextCellValue('No'),
     TextCellValue('Item'),
@@ -34,21 +62,21 @@ Future<String> exportGroupToExcel(Group group, List<Item> items) async {
     TextCellValue('Jatuh Tempo'),
   ]);
 
-  // Baris data sesuai urutan sortOrder.
   final sorted = [...items]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   for (var i = 0; i < sorted.length; i++) {
     final item = sorted[i];
     sheet.appendRow([
       IntCellValue(i + 1),
       TextCellValue(item.name),
-      item.cost != null ? IntCellValue(item.cost!) : TextCellValue('-'),
+      item.cost != null
+          ? TextCellValue(formatRupiah(item.cost))
+          : TextCellValue('-'),
       TextCellValue(item.isPaid ? 'Lunas' : 'Belum'),
       TextCellValue(_priorityLabel(item.priority)),
       TextCellValue(item.dueDate != null ? _formatDate(item.dueDate!) : '-'),
     ]);
   }
 
-  // Baris footer: total belum bayar / lunas / keseluruhan.
   final totals = GroupTotals.fromItems(sorted);
   sheet.appendRow([TextCellValue('')]); // pemisah
   _appendTotal(sheet, 'Total belum bayar', totals.unpaid);
@@ -56,7 +84,10 @@ Future<String> exportGroupToExcel(Group group, List<Item> items) async {
   _appendTotal(sheet, 'Total keseluruhan', totals.total);
 
   _styleSheet(sheet, dataCount: sorted.length);
+}
 
+/// Encode workbook dan simpan ke `<app docs>/exports/<baseName>.xlsx`.
+Future<String> _saveWorkbook(Excel excel, String baseName) async {
   final bytes = excel.encode();
   if (bytes == null) {
     throw StateError('Gagal meng-encode file Excel.');
@@ -68,17 +99,17 @@ Future<String> exportGroupToExcel(Group group, List<Item> items) async {
     await exportsDir.create(recursive: true);
   }
   final path =
-      '${exportsDir.path}${Platform.pathSeparator}${_safeFileName(group.title)}.xlsx';
+      '${exportsDir.path}${Platform.pathSeparator}$baseName.xlsx';
   await File(path).writeAsBytes(bytes);
   return path;
 }
 
-/// Tambah satu baris total: kosong | label | nominal.
+/// Tambah satu baris total: kosong | label | nominal (format "Rp 8.500").
 void _appendTotal(Sheet sheet, String label, int amount) {
   sheet.appendRow([
     TextCellValue(''),
     TextCellValue(label),
-    IntCellValue(amount),
+    TextCellValue(formatRupiah(amount)),
   ]);
 }
 
@@ -136,6 +167,23 @@ String _safeSheetName(String title) {
   var name = title.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
   if (name.isEmpty) name = 'Sheet1';
   if (name.length > 31) name = name.substring(0, 31).trim();
+  return name;
+}
+
+/// Nama sheet unik (Excel melarang nama sheet ganda). Menambah akhiran
+/// " (2)", " (3)", ... bila bentrok, dan mendaftarkannya ke [used].
+String _uniqueSheetName(String title, Set<String> used) {
+  final base = _safeSheetName(title);
+  var name = base;
+  var i = 2;
+  while (used.contains(name)) {
+    final suffix = ' ($i)';
+    final maxBase = 31 - suffix.length;
+    final trimmed = base.length > maxBase ? base.substring(0, maxBase) : base;
+    name = '$trimmed$suffix';
+    i++;
+  }
+  used.add(name);
   return name;
 }
 

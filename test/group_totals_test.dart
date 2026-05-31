@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keperluan/models/group_totals.dart';
-import 'package:keperluan/models/item.dart';
+import 'package:planly/models/group_totals.dart';
+import 'package:planly/models/item.dart';
 
 Item _item({int? cost, bool isPaid = false}) => Item(
       id: 'x',
