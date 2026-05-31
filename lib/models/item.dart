@@ -54,6 +54,10 @@ class Item {
   @HiveField(11)
   final String? photoPath;
 
+  /// Tingkat prioritas: 0 = tidak mendesak (default), 1 = normal, 2 = mendesak.
+  @HiveField(12)
+  final int priority;
+
   const Item({
     required this.id,
     required this.groupId,
@@ -67,11 +71,31 @@ class Item {
     this.remindH1 = false,
     this.remindH0 = false,
     this.photoPath,
+    this.priority = 0,
   });
 
   /// True jika item ini ikut diperhitungkan dalam total
   /// (punya biaya yang terisi).
   bool get countsTowardTotal => cost != null;
+
+  /// Sisa hari sampai [dueDate], dihitung per tanggal (mengabaikan jam) dari
+  /// hari ini. Negatif jika sudah lewat. Null jika item tak punya tenggat.
+  int? get daysUntilDue {
+    final due = dueDate;
+    if (due == null) return null;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dueDay = DateTime(due.year, due.month, due.day);
+    return dueDay.difference(today).inDays;
+  }
+
+  /// True jika item perlu perhatian segera — dipakai untuk dot merah di layar
+  /// detail sekaligus badge di daftar grup. Mendesak bila prioritasnya
+  /// "mendesak" (2) atau tenggatnya tinggal <= 3 hari. Item yang sudah lunas
+  /// ([isPaid]) tidak pernah dianggap mendesak, apa pun prioritasnya.
+  bool get isUrgent =>
+      !isPaid &&
+      (priority == 2 || (daysUntilDue != null && daysUntilDue! <= 3));
 
   /// Salin item dengan sebagian field diubah.
   ///
@@ -94,6 +118,7 @@ class Item {
     bool? remindH0,
     String? photoPath,
     bool clearPhoto = false,
+    int? priority,
   }) {
     assert(
       !(clearCost && cost != null),
@@ -120,6 +145,7 @@ class Item {
       remindH1: remindH1 ?? this.remindH1,
       remindH0: remindH0 ?? this.remindH0,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
+      priority: priority ?? this.priority,
     );
   }
 
@@ -128,7 +154,7 @@ class Item {
       'Item(id: $id, groupId: $groupId, name: $name, cost: $cost, '
       'isPaid: $isPaid, sortOrder: $sortOrder, dueDate: $dueDate, '
       'remindH7: $remindH7, remindH3: $remindH3, remindH1: $remindH1, '
-      'remindH0: $remindH0, photoPath: $photoPath)';
+      'remindH0: $remindH0, photoPath: $photoPath, priority: $priority)';
 
   @override
   bool operator ==(Object other) =>
@@ -145,7 +171,8 @@ class Item {
           other.remindH3 == remindH3 &&
           other.remindH1 == remindH1 &&
           other.remindH0 == remindH0 &&
-          other.photoPath == photoPath;
+          other.photoPath == photoPath &&
+          other.priority == priority;
 
   @override
   int get hashCode => Object.hash(
@@ -161,5 +188,6 @@ class Item {
         remindH1,
         remindH0,
         photoPath,
+        priority,
       );
 }

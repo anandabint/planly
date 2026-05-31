@@ -40,6 +40,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   /// True setelah berhasil disimpan, agar dispose tidak ikut menghapus foto.
   bool _saved = false;
 
+  /// Prioritas: 0 = tidak mendesak, 1 = normal, 2 = mendesak.
+  int _priority = 0;
+
   bool get _isEditing => widget.item != null;
 
   @override
@@ -55,6 +58,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     _remindH0 = widget.item?.remindH0 ?? false;
     _photoPath = widget.item?.photoPath;
     _initialPhotoPath = widget.item?.photoPath;
+    _priority = widget.item?.priority ?? 0;
   }
 
   @override
@@ -174,6 +178,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         remindH0: hasDue && _remindH0,
         photoPath: _photoPath,
         clearPhoto: !hasPhoto,
+        priority: _priority,
       );
     } else {
       await notifier.add(
@@ -186,6 +191,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         remindH1: hasDue && _remindH1,
         remindH0: hasDue && _remindH0,
         photoPath: _photoPath,
+        priority: _priority,
       );
     }
     // Foto lama yang sudah diganti/dihapus dibuang setelah perubahan tersimpan.
@@ -245,6 +251,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               ),
               onFieldSubmitted: (_) => _save(),
             ),
+            const SizedBox(height: 24),
+            _buildPrioritySection(context),
             const SizedBox(height: 24),
             _buildReminderSection(context),
             const SizedBox(height: 24),
@@ -330,6 +338,35 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildPrioritySection(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Prioritas', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            _priorityChip(0, 'Tidak mendesak', Colors.grey),
+            _priorityChip(1, 'Normal', Colors.amber),
+            _priorityChip(2, 'Mendesak', Colors.red),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _priorityChip(int value, String label, Color color) {
+    return ChoiceChip(
+      avatar: CircleAvatar(backgroundColor: color, radius: 6),
+      label: Text(label),
+      selected: _priority == value,
+      showCheckmark: false,
+      onSelected: (_) => setState(() => _priority = value),
     );
   }
 

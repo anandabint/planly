@@ -29,13 +29,14 @@ class ItemAdapter extends TypeAdapter<Item> {
       remindH1: (fields[9] as bool?) ?? false,
       remindH0: (fields[10] as bool?) ?? false,
       photoPath: fields[11] as String?,
+      priority: (fields[12] as int?) ?? 0,
     );
   }
 
   @override
   void write(BinaryWriter writer, Item obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -59,7 +60,9 @@ class ItemAdapter extends TypeAdapter<Item> {
       ..writeByte(10)
       ..write(obj.remindH0)
       ..writeByte(11)
-      ..write(obj.photoPath);
+      ..write(obj.photoPath)
+      ..writeByte(12)
+      ..write(obj.priority);
   }
 
   @override

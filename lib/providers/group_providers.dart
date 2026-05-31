@@ -34,3 +34,13 @@ final groupTotalsProvider = Provider.family<GroupTotals, String>((ref, groupId) 
         orElse: () => GroupTotals.empty,
       );
 });
+
+/// Jumlah item "mendesak" dalam sebuah grup (lihat [Item.isUrgent]): prioritas
+/// mendesak atau tenggat tinggal <= 3 hari yang belum lunas. Dipakai untuk
+/// badge merah di daftar grup. 0 saat item belum termuat.
+final urgentItemCountProvider = Provider.family<int, String>((ref, groupId) {
+  return ref.watch(itemsStreamProvider(groupId)).maybeWhen(
+        data: (items) => items.where((i) => i.isUrgent).length,
+        orElse: () => 0,
+      );
+});

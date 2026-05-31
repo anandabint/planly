@@ -28,6 +28,7 @@ class ItemController extends Notifier<void> {
     bool remindH1 = false,
     bool remindH0 = false,
     String? photoPath,
+    int priority = 0,
   }) async {
     final item = Item(
       id: _uuid.v4(),
@@ -41,6 +42,7 @@ class ItemController extends Notifier<void> {
       remindH1: remindH1,
       remindH0: remindH0,
       photoPath: photoPath,
+      priority: priority,
     );
     await _repo.add(item);
     return item;
@@ -62,6 +64,7 @@ class ItemController extends Notifier<void> {
     bool? remindH0,
     String? photoPath,
     bool clearPhoto = false,
+    int? priority,
   }) async {
     final existing = _repo.getById(id);
     if (existing == null) return;
@@ -78,6 +81,7 @@ class ItemController extends Notifier<void> {
         remindH0: remindH0,
         photoPath: photoPath,
         clearPhoto: clearPhoto,
+        priority: priority,
       ),
     );
   }

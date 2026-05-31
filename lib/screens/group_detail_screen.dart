@@ -164,6 +164,15 @@ class _SummaryCell extends StatelessWidget {
   }
 }
 
+/// Warna dot prioritas di kiri nama item, atau null jika tak perlu dot.
+/// Merah untuk item mendesak ([Item.isUrgent], termasuk tenggat <= 3 hari yang
+/// belum lunas); kuning untuk prioritas normal; null untuk tidak mendesak.
+Color? _priorityDotColor(Item item) {
+  if (item.isUrgent) return Colors.red;
+  if (item.priority == 1) return Colors.amber;
+  return null;
+}
+
 class _ItemTile extends ConsumerWidget {
   const _ItemTile({required this.item});
 
@@ -218,7 +227,22 @@ class _ItemTile extends ConsumerWidget {
           onChanged: (value) =>
               controller.setPaid(item.id, value ?? false),
         ),
-        title: Text(item.name, style: paidStyle),
+        title: Row(
+          children: [
+            if (_priorityDotColor(item) case final dotColor?) ...[
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(child: Text(item.name, style: paidStyle)),
+          ],
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

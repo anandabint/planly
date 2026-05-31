@@ -54,6 +54,7 @@ class _GroupTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final totals = ref.watch(groupTotalsProvider(group.id));
+    final urgentCount = ref.watch(urgentItemCountProvider(group.id));
 
     return Dismissible(
       key: ValueKey(group.id),
@@ -69,7 +70,15 @@ class _GroupTile extends ConsumerWidget {
       },
       child: ListTile(
         leading: _GroupColorDot(colorValue: group.color),
-        title: Text(group.title),
+        title: Row(
+          children: [
+            Expanded(child: Text(group.title)),
+            if (urgentCount > 0) ...[
+              const SizedBox(width: 8),
+              _UrgentBadge(count: urgentCount),
+            ],
+          ],
+        ),
         subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
         trailing: PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
@@ -123,6 +132,32 @@ Future<bool> _confirmDeleteGroup(BuildContext context, String title) async {
     ),
   );
   return result ?? false;
+}
+
+/// Badge merah kecil berisi jumlah item mendesak pada sebuah grup.
+class _UrgentBadge extends StatelessWidget {
+  const _UrgentBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: const BoxDecoration(
+        color: Colors.red,
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
+      child: Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
 }
 
 /// Dot warna label grup di kiri baris. Saat grup tanpa warna ([colorValue]
