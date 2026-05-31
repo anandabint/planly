@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../controllers/item_controller.dart';
 import '../models/group_totals.dart';
@@ -7,6 +8,7 @@ import '../models/item.dart';
 import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
 import '../utils/currency.dart';
+import '../utils/group_export.dart';
 import 'group_form_screen.dart';
 import 'item_form_screen.dart';
 
@@ -20,7 +22,6 @@ class GroupDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final group = ref.watch(groupByIdProvider(groupId));
 
-    // Grup sudah dihapus (mis. dari layar lain) -> tampilkan fallback.
     if (group == null) {
       return Scaffold(
         appBar: AppBar(),
@@ -35,6 +36,16 @@ class GroupDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(group.title),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.share),
+            tooltip: 'Export grup',
+            onPressed: () {
+              final items =
+                  ref.read(itemsStreamProvider(groupId)).valueOrNull ?? [];
+              final text = buildExportText(group, items);
+              SharePlus.instance.share(ShareParams(text: text));
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Edit grup',
@@ -53,15 +64,17 @@ class GroupDetailScreen extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: itemsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(child: Text('Gagal memuat: $error')),
+              loading: () =>
+              const Center(child: CircularProgressIndicator()),
+              error: (error, _) =>
+                  Center(child: Text('Gagal memuat: $error')),
               data: (items) {
                 if (items.isEmpty) {
                   return _EmptyItems();
                 }
                 return ListView.separated(
                   itemCount: items.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (context, index) => const Divider(height: 1),
                   itemBuilder: (context, index) =>
                       _ItemTile(item: items[index]),
                 );
@@ -128,7 +141,8 @@ class _SummaryCell extends StatelessWidget {
             formatRupiah(value),
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: emphasize ? FontWeight.bold : FontWeight.w500,
+              fontWeight:
+              emphasize ? FontWeight.bold : FontWeight.w500,
               color: emphasize ? theme.colorScheme.primary : null,
             ),
           ),
@@ -148,9 +162,9 @@ class _ItemTile extends ConsumerWidget {
     final controller = ref.read(itemControllerProvider.notifier);
     final paidStyle = item.isPaid
         ? TextStyle(
-            decoration: TextDecoration.lineThrough,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          )
+      decoration: TextDecoration.lineThrough,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    )
         : null;
 
     return Dismissible(
@@ -174,13 +188,13 @@ class _ItemTile extends ConsumerWidget {
             ),
           ),
         );
-        // Selalu false: stream yang menghapus baris dari list.
         return false;
       },
       child: ListTile(
         leading: Checkbox(
           value: item.isPaid,
-          onChanged: (value) => controller.setPaid(item.id, value ?? false),
+          onChanged: (value) =>
+              controller.setPaid(item.id, value ?? false),
         ),
         title: Text(item.name, style: paidStyle),
         trailing: Text(
@@ -190,7 +204,8 @@ class _ItemTile extends ConsumerWidget {
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ItemFormScreen(groupId: item.groupId, item: item),
+            builder: (_) =>
+                ItemFormScreen(groupId: item.groupId, item: item),
           ),
         ),
       ),
