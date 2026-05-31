@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/group_controller.dart';
 import '../models/group.dart';
 import '../providers/group_providers.dart';
+import '../providers/summary_providers.dart';
 import '../utils/currency.dart';
 import 'group_detail_screen.dart';
 import 'group_form_screen.dart';
@@ -18,22 +21,33 @@ class GroupListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Keperluan')),
-      body: groupsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('Gagal memuat: $error')),
-        data: (groups) {
-          if (groups.isEmpty) {
-            return const _EmptyState(
-              icon: Icons.inbox_outlined,
-              message: 'Belum ada grup.\nTekan + untuk membuat grup baru.',
-            );
-          }
-          return ListView.separated(
-            itemCount: groups.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) => _GroupTile(group: groups[index]),
-          );
-        },
+      body: Column(
+        children: [
+          const _HeaderCard(),
+          Expanded(
+            child: groupsAsync.when(
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (error, _) =>
+                  Center(child: Text('Gagal memuat: $error')),
+              data: (groups) {
+                if (groups.isEmpty) {
+                  return const _EmptyState(
+                    icon: Icons.inbox_outlined,
+                    message:
+                        'Belum ada grup.\nTekan + untuk membuat grup baru.',
+                  );
+                }
+                return ListView.separated(
+                  itemCount: groups.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) =>
+                      _GroupTile(group: groups[index]),
+                );
+              },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(
@@ -44,6 +58,150 @@ class GroupListScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Header real time di atas daftar grup: tanggal + greeting (diperbarui tiap
+/// menit) serta ringkasan total belum bayar dan jumlah item mendesak.
+class _HeaderCard extends ConsumerStatefulWidget {
+  const _HeaderCard();
+
+  @override
+  ConsumerState<_HeaderCard> createState() => _HeaderCardState();
+}
+
+class _HeaderCardState extends ConsumerState<_HeaderCard> {
+  late DateTime _now;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _now = DateTime.now();
+    // Tanggal & greeting ikut berubah saat jam/hari berganti.
+    _timer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => setState(() => _now = DateTime.now()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalUnpaid = ref.watch(totalUnpaidAllGroupsProvider);
+    final urgentCount = ref.watch(urgentItemCountAllGroupsProvider);
+
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _formatFullDate(_now),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _greeting(_now.hour),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _HeaderMetric(
+                    label: 'Belum bayar',
+                    value: formatRupiah(totalUnpaid),
+                  ),
+                ),
+                Expanded(
+                  child: _HeaderMetric(
+                    label: 'Mendesak',
+                    value: '$urgentCount item',
+                    color: urgentCount > 0 ? Colors.red : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu metric (label kecil + nilai tebal) di dalam [_HeaderCard].
+class _HeaderMetric extends StatelessWidget {
+  const _HeaderMetric({
+    required this.label,
+    required this.value,
+    this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(color: Colors.black54),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: color ?? Colors.black87,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Nama hari (Senin..Minggu) sesuai [DateTime.weekday] (1=Senin..7=Minggu).
+const _weekdayNames = [
+  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+];
+
+/// Nama bulan (Januari..Desember) sesuai [DateTime.month] (1..12).
+const _monthNames = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+/// Format tanggal lengkap Bahasa Indonesia, mis. "Senin, 1 Juni 2026".
+/// Sengaja manual agar tidak bergantung pada inisialisasi locale intl.
+String _formatFullDate(DateTime d) {
+  return '${_weekdayNames[d.weekday - 1]}, '
+      '${d.day} ${_monthNames[d.month - 1]} ${d.year}';
+}
+
+/// Sapaan otomatis berdasarkan jam (24 jam).
+String _greeting(int hour) {
+  if (hour >= 4 && hour < 11) return 'Selamat pagi ☀️';
+  if (hour >= 11 && hour < 15) return 'Selamat siang 🌤️';
+  if (hour >= 15 && hour < 18) return 'Selamat sore 🌅';
+  return 'Selamat malam 🌙';
 }
 
 class _GroupTile extends ConsumerWidget {

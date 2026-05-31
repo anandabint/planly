@@ -9,6 +9,7 @@ import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
 import '../services/photo_service.dart';
 import '../utils/currency.dart';
+import '../utils/excel_export.dart';
 import '../utils/group_export.dart';
 import 'group_form_screen.dart';
 import 'item_form_screen.dart';
@@ -48,15 +49,48 @@ class GroupDetailScreen extends ConsumerWidget {
         foregroundColor: onGroupColor,
         title: Text(group.title),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
             tooltip: 'Export grup',
-            onPressed: () {
+            onSelected: (value) async {
+              final messenger = ScaffoldMessenger.of(context);
               final items =
                   ref.read(itemsStreamProvider(groupId)).valueOrNull ?? [];
-              final text = buildExportText(group, items);
-              SharePlus.instance.share(ShareParams(text: text));
+              if (value == 'text') {
+                final text = buildExportText(group, items);
+                await SharePlus.instance.share(ShareParams(text: text));
+              } else if (value == 'excel') {
+                try {
+                  final path = await exportGroupToExcel(group, items);
+                  await SharePlus.instance.share(
+                    ShareParams(
+                      files: [XFile(path)],
+                      text: 'Export ${group.title}',
+                    ),
+                  );
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Gagal export Excel: $e')),
+                  );
+                }
+              }
             },
+            itemBuilder: (context) => const <PopupMenuEntry<String>>[
+              PopupMenuItem(
+                value: 'text',
+                child: ListTile(
+                  leading: Icon(Icons.text_snippet_outlined),
+                  title: Text('Export teks'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'excel',
+                child: ListTile(
+                  leading: Icon(Icons.table_chart_outlined),
+                  title: Text('Export Excel'),
+                ),
+              ),
+            ],
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
