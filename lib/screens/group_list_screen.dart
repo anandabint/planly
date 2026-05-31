@@ -108,14 +108,14 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
               _formatFullDate(_now),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               _greeting(_now.hour),
               style: theme.textTheme.titleMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -125,7 +125,7 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
                   child: _HeaderMetric(
                     label: 'Belum bayar',
                     value: formatRupiah(totalUnpaid),
-                    color: AppColors.primary,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 Expanded(
@@ -133,8 +133,8 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
                     label: 'Mendesak',
                     value: '$urgentCount item',
                     color: urgentCount > 0
-                        ? AppColors.error
-                        : AppColors.textSecondary,
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -167,14 +167,14 @@ class _HeaderMetric extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelMedium
-              ?.copyWith(color: AppColors.textSecondary),
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 2),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: color ?? AppColors.textPrimary,
+            color: color ?? theme.colorScheme.onSurface,
           ),
         ),
       ],

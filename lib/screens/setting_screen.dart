@@ -28,6 +28,17 @@ class SettingScreen extends ConsumerWidget {
             value: settings.darkMode,
             onChanged: controller.setDarkMode,
           ),
+          ListTile(
+            leading: const Icon(Icons.language_outlined),
+            title: const Text('Bahasa'),
+            subtitle: Text(_languageLabel(settings.language)),
+            onTap: () async {
+              final picked = await _pickLanguage(context, settings.language);
+              if (picked != null) {
+                await controller.setLanguage(picked);
+              }
+            },
+          ),
 
           // ── NOTIFIKASI ────────────────────────────────────────────
           _SectionHeader('Notifikasi'),
@@ -135,6 +146,37 @@ class SettingScreen extends ConsumerWidget {
 
 /// "HH.00" untuk jam pengingat, mis. 8 → "08.00".
 String _formatHour(int hour) => '${hour.toString().padLeft(2, '0')}.00';
+
+/// Pilihan bahasa antarmuka: kode tersimpan → label tampilan.
+const _languages = {'id': 'Bahasa Indonesia', 'en': 'English'};
+
+/// Label bahasa untuk kode tersimpan (default Bahasa Indonesia).
+String _languageLabel(String code) => _languages[code] ?? _languages['id']!;
+
+/// Dialog pilih bahasa antarmuka. Untuk sekarang hanya menyimpan preferensi;
+/// terjemahan penuh menyusul.
+Future<String?> _pickLanguage(BuildContext context, String current) {
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Bahasa'),
+      content: RadioGroup<String>(
+        groupValue: current,
+        onChanged: (value) => Navigator.pop(dialogContext, value),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final entry in _languages.entries)
+              RadioListTile<String>(
+                value: entry.key,
+                title: Text(entry.value),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 /// Dialog pilih jam pengingat (06.00 / 07.00 / 08.00 / 09.00).
 Future<int?> _pickRemindHour(BuildContext context, int current) {

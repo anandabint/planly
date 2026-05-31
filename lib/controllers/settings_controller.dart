@@ -9,6 +9,7 @@ class Settings {
     required this.darkMode,
     required this.notifEnabled,
     required this.remindHour,
+    required this.language,
   });
 
   /// Mode gelap aktif. Default false.
@@ -20,11 +21,20 @@ class Settings {
   /// Jam pengingat hari-H (0..23). Default 8.
   final int remindHour;
 
-  Settings copyWith({bool? darkMode, bool? notifEnabled, int? remindHour}) {
+  /// Kode bahasa antarmuka: 'id' (default) atau 'en'.
+  final String language;
+
+  Settings copyWith({
+    bool? darkMode,
+    bool? notifEnabled,
+    int? remindHour,
+    String? language,
+  }) {
     return Settings(
       darkMode: darkMode ?? this.darkMode,
       notifEnabled: notifEnabled ?? this.notifEnabled,
       remindHour: remindHour ?? this.remindHour,
+      language: language ?? this.language,
     );
   }
 }
@@ -35,6 +45,7 @@ class SettingsController extends Notifier<Settings> {
   static const _darkModeKey = 'darkMode';
   static const _notifEnabledKey = 'notifEnabled';
   static const _remindHourKey = 'remindHour';
+  static const _languageKey = 'language';
 
   Box get _box => ref.read(settingsBoxProvider);
 
@@ -45,6 +56,7 @@ class SettingsController extends Notifier<Settings> {
       darkMode: box.get(_darkModeKey, defaultValue: false) as bool,
       notifEnabled: box.get(_notifEnabledKey, defaultValue: true) as bool,
       remindHour: box.get(_remindHourKey, defaultValue: 8) as int,
+      language: box.get(_languageKey, defaultValue: 'id') as String,
     );
   }
 
@@ -61,6 +73,11 @@ class SettingsController extends Notifier<Settings> {
   Future<void> setRemindHour(int value) async {
     await _box.put(_remindHourKey, value);
     state = state.copyWith(remindHour: value);
+  }
+
+  Future<void> setLanguage(String value) async {
+    await _box.put(_languageKey, value);
+    state = state.copyWith(language: value);
   }
 }
 

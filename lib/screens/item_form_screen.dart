@@ -357,19 +357,22 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   }
 
   Widget _priorityChip(int value, String label, Color color) {
+    final scheme = Theme.of(context).colorScheme;
     final selected = _priority == value;
+    // Pakai warna dari colorScheme agar kontras teks tetap terbaca di tema
+    // terang maupun gelap (onSurface gelap di light mode, terang di dark mode).
     return ChoiceChip(
       avatar: CircleAvatar(backgroundColor: color, radius: 6),
       label: Text(label),
       selected: selected,
       showCheckmark: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: scheme.surface,
       selectedColor: color.withValues(alpha: 0.18),
       shape: StadiumBorder(
-        side: BorderSide(color: selected ? color : AppColors.border),
+        side: BorderSide(color: selected ? color : scheme.outlineVariant),
       ),
       labelStyle: TextStyle(
-        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+        color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
         fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
       ),
       onSelected: (_) => setState(() => _priority = value),
