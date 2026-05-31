@@ -23,13 +23,18 @@ class ItemAdapter extends TypeAdapter<Item> {
       cost: fields[3] as int?,
       isPaid: fields[4] as bool,
       sortOrder: fields[5] as int,
+      dueDate: fields[6] as DateTime?,
+      remindH7: (fields[7] as bool?) ?? false,
+      remindH3: (fields[8] as bool?) ?? false,
+      remindH1: (fields[9] as bool?) ?? false,
+      remindH0: (fields[10] as bool?) ?? false,
     );
   }
 
   @override
   void write(BinaryWriter writer, Item obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +46,17 @@ class ItemAdapter extends TypeAdapter<Item> {
       ..writeByte(4)
       ..write(obj.isPaid)
       ..writeByte(5)
-      ..write(obj.sortOrder);
+      ..write(obj.sortOrder)
+      ..writeByte(6)
+      ..write(obj.dueDate)
+      ..writeByte(7)
+      ..write(obj.remindH7)
+      ..writeByte(8)
+      ..write(obj.remindH3)
+      ..writeByte(9)
+      ..write(obj.remindH1)
+      ..writeByte(10)
+      ..write(obj.remindH0);
   }
 
   @override

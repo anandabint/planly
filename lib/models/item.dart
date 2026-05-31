@@ -30,6 +30,26 @@ class Item {
   @HiveField(5)
   final int sortOrder;
 
+  /// Tenggat item. Null artinya tidak ada tenggat dan tidak ada pengingat.
+  @HiveField(6)
+  final DateTime? dueDate;
+
+  /// Pengingat H-7 sebelum [dueDate]. Default false.
+  @HiveField(7)
+  final bool remindH7;
+
+  /// Pengingat H-3 sebelum [dueDate]. Default false.
+  @HiveField(8)
+  final bool remindH3;
+
+  /// Pengingat H-1 sebelum [dueDate]. Default false.
+  @HiveField(9)
+  final bool remindH1;
+
+  /// Pengingat hari-H ([dueDate]). Default false.
+  @HiveField(10)
+  final bool remindH0;
+
   const Item({
     required this.id,
     required this.groupId,
@@ -37,6 +57,11 @@ class Item {
     this.cost,
     this.isPaid = false,
     this.sortOrder = 0,
+    this.dueDate,
+    this.remindH7 = false,
+    this.remindH3 = false,
+    this.remindH1 = false,
+    this.remindH0 = false,
   });
 
   /// True jika item ini ikut diperhitungkan dalam total
@@ -45,8 +70,9 @@ class Item {
 
   /// Salin item dengan sebagian field diubah.
   ///
-  /// Karena [cost] boleh null, set [clearCost] ke true untuk mengosongkan
-  /// biaya. Mengisi [cost] sekaligus [clearCost] tidak diperbolehkan.
+  /// Karena [cost] dan [dueDate] boleh null, set [clearCost]/[clearDueDate] ke
+  /// true untuk mengosongkannya. Mengisi nilai sekaligus flag clear-nya tidak
+  /// diperbolehkan.
   Item copyWith({
     String? id,
     String? groupId,
@@ -55,10 +81,20 @@ class Item {
     bool clearCost = false,
     bool? isPaid,
     int? sortOrder,
+    DateTime? dueDate,
+    bool clearDueDate = false,
+    bool? remindH7,
+    bool? remindH3,
+    bool? remindH1,
+    bool? remindH0,
   }) {
     assert(
       !(clearCost && cost != null),
       'Jangan set cost sekaligus clearCost.',
+    );
+    assert(
+      !(clearDueDate && dueDate != null),
+      'Jangan set dueDate sekaligus clearDueDate.',
     );
     return Item(
       id: id ?? this.id,
@@ -67,13 +103,20 @@ class Item {
       cost: clearCost ? null : (cost ?? this.cost),
       isPaid: isPaid ?? this.isPaid,
       sortOrder: sortOrder ?? this.sortOrder,
+      dueDate: clearDueDate ? null : (dueDate ?? this.dueDate),
+      remindH7: remindH7 ?? this.remindH7,
+      remindH3: remindH3 ?? this.remindH3,
+      remindH1: remindH1 ?? this.remindH1,
+      remindH0: remindH0 ?? this.remindH0,
     );
   }
 
   @override
   String toString() =>
       'Item(id: $id, groupId: $groupId, name: $name, cost: $cost, '
-      'isPaid: $isPaid, sortOrder: $sortOrder)';
+      'isPaid: $isPaid, sortOrder: $sortOrder, dueDate: $dueDate, '
+      'remindH7: $remindH7, remindH3: $remindH3, remindH1: $remindH1, '
+      'remindH0: $remindH0)';
 
   @override
   bool operator ==(Object other) =>
@@ -84,9 +127,25 @@ class Item {
           other.name == name &&
           other.cost == cost &&
           other.isPaid == isPaid &&
-          other.sortOrder == sortOrder;
+          other.sortOrder == sortOrder &&
+          other.dueDate == dueDate &&
+          other.remindH7 == remindH7 &&
+          other.remindH3 == remindH3 &&
+          other.remindH1 == remindH1 &&
+          other.remindH0 == remindH0;
 
   @override
-  int get hashCode =>
-      Object.hash(id, groupId, name, cost, isPaid, sortOrder);
+  int get hashCode => Object.hash(
+        id,
+        groupId,
+        name,
+        cost,
+        isPaid,
+        sortOrder,
+        dueDate,
+        remindH7,
+        remindH3,
+        remindH1,
+        remindH0,
+      );
 }
