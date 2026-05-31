@@ -7,6 +7,7 @@ import '../controllers/group_controller.dart';
 import '../models/group.dart';
 import '../providers/group_providers.dart';
 import '../providers/summary_providers.dart';
+import '../theme/app_colors.dart';
 import '../utils/currency.dart';
 import 'group_detail_screen.dart';
 import 'group_form_screen.dart';
@@ -38,9 +39,9 @@ class GroupListScreen extends ConsumerWidget {
                         'Belum ada grup.\nTekan + untuk membuat grup baru.',
                   );
                 }
-                return ListView.separated(
+                return ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 16),
                   itemCount: groups.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) =>
                       _GroupTile(group: groups[index]),
                 );
@@ -98,7 +99,6 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
 
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -108,14 +108,14 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
               _formatFullDate(_now),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               _greeting(_now.hour),
               style: theme.textTheme.titleMedium?.copyWith(
-                color: Colors.black54,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
@@ -125,13 +125,16 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
                   child: _HeaderMetric(
                     label: 'Belum bayar',
                     value: formatRupiah(totalUnpaid),
+                    color: AppColors.primary,
                   ),
                 ),
                 Expanded(
                   child: _HeaderMetric(
                     label: 'Mendesak',
                     value: '$urgentCount item',
-                    color: urgentCount > 0 ? Colors.red : null,
+                    color: urgentCount > 0
+                        ? AppColors.error
+                        : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -163,14 +166,15 @@ class _HeaderMetric extends StatelessWidget {
       children: [
         Text(
           label,
-          style: theme.textTheme.labelMedium?.copyWith(color: Colors.black54),
+          style: theme.textTheme.labelMedium
+              ?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 2),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: color ?? Colors.black87,
+            color: color ?? AppColors.textPrimary,
           ),
         ),
       ],
@@ -214,54 +218,62 @@ class _GroupTile extends ConsumerWidget {
     final totals = ref.watch(groupTotalsProvider(group.id));
     final urgentCount = ref.watch(urgentItemCountProvider(group.id));
 
-    return Dismissible(
-      key: ValueKey(group.id),
-      direction: DismissDirection.endToStart,
-      background: const _DeleteBackground(),
-      confirmDismiss: (_) async {
-        final confirmed = await _confirmDeleteGroup(context, group.title);
-        if (confirmed) {
-          await ref.read(groupControllerProvider.notifier).delete(group.id);
-        }
-        // Selalu false: biarkan stream yang menghapus baris dari list.
-        return false;
-      },
-      child: ListTile(
-        leading: _GroupColorDot(colorValue: group.color),
-        title: Row(
-          children: [
-            Expanded(child: Text(group.title)),
-            if (urgentCount > 0) ...[
-              const SizedBox(width: 8),
-              _UrgentBadge(count: urgentCount),
-            ],
-          ],
-        ),
-        subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
-        trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert),
-          onSelected: (value) async {
-            final notifier = ref.read(groupControllerProvider.notifier);
-            if (value == 'duplicate') {
-              final messenger = ScaffoldMessenger.of(context);
-              await notifier.duplicate(group.id);
-              messenger.showSnackBar(
-                const SnackBar(content: Text('Grup diduplikat')),
-              );
-            } else if (value == 'delete') {
-              final confirmed = await _confirmDeleteGroup(context, group.title);
-              if (confirmed) await notifier.delete(group.id);
-            }
-          },
-          itemBuilder: (context) => const <PopupMenuEntry<String>>[
-            PopupMenuItem(value: 'duplicate', child: Text('Duplikat')),
-            PopupMenuItem(value: 'delete', child: Text('Hapus')),
-          ],
-        ),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => GroupDetailScreen(groupId: group.id),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Dismissible(
+        key: ValueKey(group.id),
+        direction: DismissDirection.endToStart,
+        background: const _DeleteBackground(),
+        confirmDismiss: (_) async {
+          final confirmed = await _confirmDeleteGroup(context, group.title);
+          if (confirmed) {
+            await ref.read(groupControllerProvider.notifier).delete(group.id);
+          }
+          // Selalu false: biarkan stream yang menghapus baris dari list.
+          return false;
+        },
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: _GroupLeadingIcon(colorValue: group.color),
+            title: Row(
+              children: [
+                Expanded(child: Text(group.title)),
+                if (urgentCount > 0) ...[
+                  const SizedBox(width: 8),
+                  _UrgentBadge(count: urgentCount),
+                ],
+              ],
+            ),
+            subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
+            trailing: PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) async {
+                final notifier = ref.read(groupControllerProvider.notifier);
+                if (value == 'duplicate') {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await notifier.duplicate(group.id);
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Grup diduplikat')),
+                  );
+                } else if (value == 'delete') {
+                  final confirmed =
+                      await _confirmDeleteGroup(context, group.title);
+                  if (confirmed) await notifier.delete(group.id);
+                }
+              },
+              itemBuilder: (context) => const <PopupMenuEntry<String>>[
+                PopupMenuItem(value: 'duplicate', child: Text('Duplikat')),
+                PopupMenuItem(value: 'delete', child: Text('Hapus')),
+              ],
+            ),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GroupDetailScreen(groupId: group.id),
+              ),
+            ),
           ),
         ),
       ),
@@ -303,7 +315,7 @@ class _UrgentBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: const BoxDecoration(
-        color: Colors.red,
+        color: AppColors.error,
         borderRadius: BorderRadius.all(Radius.circular(10)),
       ),
       child: Text(
@@ -318,26 +330,25 @@ class _UrgentBadge extends StatelessWidget {
   }
 }
 
-/// Dot warna label grup di kiri baris. Saat grup tanpa warna ([colorValue]
-/// null) ditampilkan lingkaran outline netral agar layout tetap rapi.
-class _GroupColorDot extends StatelessWidget {
-  const _GroupColorDot({required this.colorValue});
+/// Ikon grup di kiri baris: kotak membulat dengan latar tinted sesuai warna
+/// label (atau navy jika grup tanpa warna).
+class _GroupLeadingIcon extends StatelessWidget {
+  const _GroupLeadingIcon({required this.colorValue});
 
   final int? colorValue;
 
   @override
   Widget build(BuildContext context) {
-    final color = colorValue != null ? Color(colorValue!) : null;
+    final base = colorValue != null ? Color(colorValue!) : AppColors.primary;
     return Container(
-      width: 16,
-      height: 16,
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color ?? Colors.transparent,
-        shape: BoxShape.circle,
-        border: color == null
-            ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
-            : null,
+        color: base.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(10),
       ),
+      child: Icon(Icons.folder_rounded, color: base, size: 22),
     );
   }
 }
@@ -348,7 +359,10 @@ class _DeleteBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.red,
+      decoration: BoxDecoration(
+        color: AppColors.error,
+        borderRadius: BorderRadius.circular(12),
+      ),
       alignment: Alignment.centerRight,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: const Icon(Icons.delete, color: Colors.white),

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import 'group_list_screen.dart';
 import 'setting_screen.dart';
-
-/// Warna tab aktif pada bottom navigation (navy, warna brand utama).
-const _navy = Color(0xFF002451);
 
 /// Shell utama aplikasi: [BottomNavigationBar] dengan 4 tab.
 ///
@@ -36,27 +34,53 @@ class _MainShellState extends State<MainShell> {
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: _navy,
+        selectedItemColor: AppColors.secondary,
         unselectedItemColor: Colors.grey,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.checklist_outlined),
+            icon: _NavIcon(Icons.checklist_outlined),
+            activeIcon: _NavIcon(Icons.checklist_outlined, active: true),
             label: 'Tasks',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.account_balance_wallet_outlined),
+            icon: _NavIcon(Icons.account_balance_wallet_outlined),
+            activeIcon:
+                _NavIcon(Icons.account_balance_wallet_outlined, active: true),
             label: 'Finance',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.folder_outlined),
+            icon: _NavIcon(Icons.folder_outlined),
+            activeIcon: _NavIcon(Icons.folder_outlined, active: true),
             label: 'Groups',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
+            icon: _NavIcon(Icons.settings_outlined),
+            activeIcon: _NavIcon(Icons.settings_outlined, active: true),
             label: 'Settings',
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ikon tab. Saat [active], ikon diberi latar teal tipis berbentuk pill.
+class _NavIcon extends StatelessWidget {
+  const _NavIcon(this.icon, {this.active = false});
+
+  final IconData icon;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!active) return Icon(icon);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(icon),
     );
   }
 }

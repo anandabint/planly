@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/group_controller.dart';
 import '../models/group.dart';
+import '../widgets/primary_button.dart';
 
 /// Pilihan warna label grup. Disimpan sebagai nilai ARGB32 di [Group.color].
 const _groupColors = <Color>[
@@ -85,7 +86,6 @@ class _GroupFormScreenState extends ConsumerState<GroupFormScreen> {
               decoration: const InputDecoration(
                 labelText: 'Nama grup',
                 hintText: 'mis. Belanja Bulanan',
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -115,10 +115,7 @@ class _GroupFormScreenState extends ConsumerState<GroupFormScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _save,
-              child: const Text('Simpan'),
-            ),
+            PrimaryButton(label: 'Simpan', onPressed: _save),
           ],
         ),
       ),

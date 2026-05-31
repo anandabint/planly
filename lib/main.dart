@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'controllers/settings_controller.dart';
 import 'data/hive_setup.dart';
 import 'providers/box_providers.dart';
 import 'screens/main_shell.dart';
 import 'services/notification_service.dart';
+import 'theme/app_colors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,20 +40,105 @@ class PlanlyApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Planly',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: _lightTheme(),
+      darkTheme: _darkTheme(),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
       // Shell utama dengan bottom navigation; tab default = Groups.
       home: const MainShell(),
     );
   }
+}
+
+/// Tema terang sesuai design system Planly.
+ThemeData _lightTheme() {
+  final colorScheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
+    primary: AppColors.primary,
+    onPrimary: Colors.white,
+    secondary: AppColors.secondary,
+    onSecondary: Colors.white,
+    surface: AppColors.surface,
+    onSurface: AppColors.textPrimary,
+    error: AppColors.error,
+    onError: Colors.white,
+    outline: AppColors.border,
+  );
+
+  final textTheme = GoogleFonts.dmSansTextTheme().apply(
+    bodyColor: AppColors.textPrimary,
+    displayColor: AppColors.textPrimary,
+  );
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: AppColors.background,
+    textTheme: textTheme,
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: AppColors.surface,
+      foregroundColor: AppColors.primary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: GoogleFonts.dmSans(
+        color: AppColors.primary,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
+      iconTheme: const IconThemeData(color: AppColors.primary),
+    ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      selectedItemColor: AppColors.secondary,
+      unselectedItemColor: Colors.grey,
+      type: BottomNavigationBarType.fixed,
+      elevation: 0,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.border, width: 1),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1),
+    inputDecorationTheme: const InputDecorationTheme(
+      border: UnderlineInputBorder(),
+      focusedBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.secondary, width: 2),
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.secondary
+            : null,
+      ),
+    ),
+  );
+}
+
+/// Tema gelap dasar (memakai font yang sama). Polish design system fokus pada
+/// tema terang; tema gelap dibuat koheren agar toggle tetap berfungsi.
+ThemeData _darkTheme() {
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      brightness: Brightness.dark,
+    ).copyWith(secondary: AppColors.secondary),
+    textTheme: GoogleFonts.dmSansTextTheme(
+      ThemeData(brightness: Brightness.dark).textTheme,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+    ),
+  );
 }

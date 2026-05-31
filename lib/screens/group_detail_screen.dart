@@ -8,6 +8,7 @@ import '../models/item.dart';
 import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
 import '../services/photo_service.dart';
+import '../theme/app_colors.dart';
 import '../utils/currency.dart';
 import '../utils/excel_export.dart';
 import '../utils/group_export.dart';
@@ -118,10 +119,9 @@ class GroupDetailScreen extends ConsumerWidget {
                 if (items.isEmpty) {
                   return _EmptyItems();
                 }
-                return ListView.separated(
+                return ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 16),
                   itemCount: items.length,
-                  separatorBuilder: (context, index) => const Divider(height: 1),
-
                   itemBuilder: (context, index) =>
                       _ItemTile(item: items[index]),
                 );
@@ -150,9 +150,8 @@ class _SummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
-      color: scheme.surfaceContainerHighest,
+      color: AppColors.surface,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       child: Row(
         children: [
@@ -182,15 +181,18 @@ class _SummaryCell extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(label, style: theme.textTheme.labelMedium),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium
+                ?.copyWith(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 4),
           Text(
             formatRupiah(value),
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight:
-              emphasize ? FontWeight.bold : FontWeight.w500,
-              color: emphasize ? theme.colorScheme.primary : null,
+              fontWeight: emphasize ? FontWeight.w800 : FontWeight.bold,
+              color: AppColors.primary,
             ),
           ),
         ],
@@ -199,13 +201,13 @@ class _SummaryCell extends StatelessWidget {
   }
 }
 
-/// Warna dot prioritas di kiri nama item, atau null jika tak perlu dot.
+/// Warna strip prioritas di kiri kartu item, atau transparan jika tak perlu.
 /// Merah untuk item mendesak ([Item.isUrgent], termasuk tenggat <= 3 hari yang
-/// belum lunas); kuning untuk prioritas normal; null untuk tidak mendesak.
-Color? _priorityDotColor(Item item) {
-  if (item.isUrgent) return Colors.red;
-  if (item.priority == 1) return Colors.amber;
-  return null;
+/// belum lunas); kuning untuk prioritas normal; transparan untuk tidak mendesak.
+Color _priorityStripColor(Item item) {
+  if (item.isUrgent) return AppColors.error;
+  if (item.priority == 1) return AppColors.warning;
+  return Colors.transparent;
 }
 
 class _ItemTile extends ConsumerWidget {
@@ -217,89 +219,99 @@ class _ItemTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(itemControllerProvider.notifier);
     final paidStyle = item.isPaid
-        ? TextStyle(
-      decoration: TextDecoration.lineThrough,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    )
+        ? const TextStyle(
+            decoration: TextDecoration.lineThrough,
+            color: AppColors.textSecondary,
+          )
         : null;
 
-    return Dismissible(
-      key: ValueKey(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: Colors.red,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      confirmDismiss: (_) async {
-        final messenger = ScaffoldMessenger.of(context);
-        await controller.delete(item.id);
-        final snackBar = messenger.showSnackBar(
-          SnackBar(
-            content: Text('"${item.name}" dihapus'),
-            action: SnackBarAction(
-              label: 'Urungkan',
-              onPressed: () => controller.restore(item),
-            ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Dismissible(
+        key: ValueKey(item.id),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          decoration: BoxDecoration(
+            color: AppColors.error,
+            borderRadius: BorderRadius.circular(8),
           ),
-        );
-        // Buang file foto hanya jika penghapusan tidak diurungkan, supaya undo
-        // tetap mengembalikan item lengkap dengan fotonya.
-        final photoPath = item.photoPath;
-        if (photoPath != null) {
-          snackBar.closed.then((reason) {
-            if (reason != SnackBarClosedReason.action) {
-              PhotoService.deletePhoto(photoPath);
-            }
-          });
-        }
-        return false;
-      },
-      child: ListTile(
-        leading: Checkbox(
-          value: item.isPaid,
-          onChanged: (value) =>
-              controller.setPaid(item.id, value ?? false),
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: const Icon(Icons.delete, color: Colors.white),
         ),
-        title: Row(
-          children: [
-            if (_priorityDotColor(item) case final dotColor?) ...[
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                ),
+        confirmDismiss: (_) async {
+          final messenger = ScaffoldMessenger.of(context);
+          await controller.delete(item.id);
+          final snackBar = messenger.showSnackBar(
+            SnackBar(
+              content: Text('"${item.name}" dihapus'),
+              action: SnackBarAction(
+                label: 'Urungkan',
+                onPressed: () => controller.restore(item),
               ),
-              const SizedBox(width: 8),
-            ],
-            Expanded(child: Text(item.name, style: paidStyle)),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (item.photoPath != null) ...[
-              Icon(
-                Icons.photo_camera_outlined,
-                size: 18,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              formatRupiah(item.cost),
-              style: paidStyle ?? Theme.of(context).textTheme.bodyLarge,
             ),
-          ],
-        ),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                ItemFormScreen(groupId: item.groupId, item: item),
+          );
+          // Buang file foto hanya jika penghapusan tidak diurungkan, supaya undo
+          // tetap mengembalikan item lengkap dengan fotonya.
+          final photoPath = item.photoPath;
+          if (photoPath != null) {
+            snackBar.closed.then((reason) {
+              if (reason != SnackBarClosedReason.action) {
+                PhotoService.deletePhoto(photoPath);
+              }
+            });
+          }
+          return false;
+        },
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: const BorderSide(color: AppColors.border, width: 1),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                // Strip prioritas 4px di kiri kartu (merah/kuning/transparan).
+                Container(width: 4, color: _priorityStripColor(item)),
+                Expanded(
+                  child: ListTile(
+                    leading: Checkbox(
+                      value: item.isPaid,
+                      onChanged: (value) =>
+                          controller.setPaid(item.id, value ?? false),
+                    ),
+                    title: Text(item.name, style: paidStyle),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (item.photoPath != null) ...[
+                          const Icon(
+                            Icons.photo_camera_outlined,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Text(
+                          formatRupiah(item.cost),
+                          style: paidStyle ??
+                              Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ItemFormScreen(groupId: item.groupId, item: item),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

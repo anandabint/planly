@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/item_controller.dart';
 import '../models/item.dart';
 import '../services/photo_service.dart';
+import '../theme/app_colors.dart';
+import '../widgets/primary_button.dart';
 
 /// Form tambah / edit item. Jika [item] diisi, layar dalam mode edit.
 class ItemFormScreen extends ConsumerStatefulWidget {
@@ -228,7 +230,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               decoration: const InputDecoration(
                 labelText: 'Nama item',
                 hintText: 'mis. Beras 5kg',
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -247,7 +248,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 labelText: 'Biaya (opsional)',
                 prefixText: 'Rp ',
                 helperText: 'Kosongkan jika biaya belum diketahui',
-                border: OutlineInputBorder(),
               ),
               onFieldSubmitted: (_) => _save(),
             ),
@@ -258,10 +258,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             const SizedBox(height: 24),
             _buildPhotoSection(context),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _save,
-              child: const Text('Simpan'),
-            ),
+            PrimaryButton(label: 'Simpan', onPressed: _save),
           ],
         ),
       ),
@@ -283,7 +280,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             decoration: const InputDecoration(
               labelText: 'Tanggal jatuh tempo (opsional)',
               prefixIcon: Icon(Icons.event),
-              border: OutlineInputBorder(),
             ),
             child: Row(
               children: [
@@ -352,8 +348,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           spacing: 8,
           children: [
             _priorityChip(0, 'Tidak mendesak', Colors.grey),
-            _priorityChip(1, 'Normal', Colors.amber),
-            _priorityChip(2, 'Mendesak', Colors.red),
+            _priorityChip(1, 'Normal', AppColors.warning),
+            _priorityChip(2, 'Mendesak', AppColors.error),
           ],
         ),
       ],
@@ -361,11 +357,21 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   }
 
   Widget _priorityChip(int value, String label, Color color) {
+    final selected = _priority == value;
     return ChoiceChip(
       avatar: CircleAvatar(backgroundColor: color, radius: 6),
       label: Text(label),
-      selected: _priority == value,
+      selected: selected,
       showCheckmark: false,
+      backgroundColor: AppColors.surface,
+      selectedColor: color.withValues(alpha: 0.18),
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? color : AppColors.border),
+      ),
+      labelStyle: TextStyle(
+        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+      ),
       onSelected: (_) => setState(() => _priority = value),
     );
   }

@@ -116,7 +116,7 @@ class SettingScreen extends ConsumerWidget {
             title: const Text('Laporkan bug'),
             onTap: () => _openExternalUrl(
               context,
-              Uri(scheme: 'mailto', path: 'anandabint@gmail.com'),
+              Uri(scheme: 'mailto', path: 'anandabramadhan@gmail.com'),
             ),
           ),
           ListTile(
