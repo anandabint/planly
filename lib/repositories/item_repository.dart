@@ -1,6 +1,7 @@
 import 'package:hive/hive.dart';
 
 import '../models/item.dart';
+import '../services/notification_service.dart';
 
 /// Akses CRUD untuk [Item] di Hive. Disimpan dengan key = [Item.id].
 class ItemRepository {
@@ -18,22 +19,36 @@ class ItemRepository {
   /// Ambil satu item berdasarkan id, atau null jika tidak ada.
   Item? getById(String id) => _box.get(id);
 
-  /// Tambah item baru.
-  Future<void> add(Item item) => _box.put(item.id, item);
+  /// Tambah item baru. Sekaligus menjadwalkan pengingat sesuai tenggat/flag.
+  Future<void> add(Item item) async {
+    await _box.put(item.id, item);
+    await NotificationService.scheduleItemReminders(item);
+  }
 
-  /// Perbarui item yang sudah ada (key sama = ditimpa).
-  Future<void> update(Item item) => _box.put(item.id, item);
+  /// Perbarui item yang sudah ada (key sama = ditimpa). Pengingat dijadwalkan
+  /// ulang agar perubahan tanggal/flag tercermin.
+  Future<void> update(Item item) async {
+    await _box.put(item.id, item);
+    await NotificationService.scheduleItemReminders(item);
+  }
 
-  /// Hapus satu item.
-  Future<void> delete(String id) => _box.delete(id);
+  /// Hapus satu item beserta seluruh pengingatnya.
+  Future<void> delete(String id) async {
+    await _box.delete(id);
+    await NotificationService.cancelItemReminders(id);
+  }
 
   /// Hapus semua item milik sebuah grup (dipakai untuk cascade delete grup).
-  Future<void> deleteByGroup(String groupId) {
+  /// Pengingat tiap item ikut dibatalkan agar tidak ada notifikasi yatim.
+  Future<void> deleteByGroup(String groupId) async {
     final keys = _box.values
         .where((i) => i.groupId == groupId)
         .map((i) => i.id)
         .toList();
-    return _box.deleteAll(keys);
+    await _box.deleteAll(keys);
+    for (final id in keys) {
+      await NotificationService.cancelItemReminders(id);
+    }
   }
 
   /// sortOrder berikutnya untuk item baru di sebuah grup (ditaruh di akhir).

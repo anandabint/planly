@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/hive_setup.dart';
 import 'providers/box_providers.dart';
 import 'screens/group_list_screen.dart';
+import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final boxes = await initHive();
+  await NotificationService.init();
 
   runApp(
     ProviderScope(

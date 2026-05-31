@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/item.dart';
 import '../providers/repository_providers.dart';
 import '../repositories/item_repository.dart';
+import '../services/notification_service.dart';
 
 final _uuid = Uuid();
 
@@ -55,11 +56,15 @@ class ItemController extends Notifier<void> {
     await _repo.update(existing.copyWith(isPaid: !existing.isPaid));
   }
 
-  /// Set status bayar item secara eksplisit (dipakai checkbox).
+  /// Set status bayar item secara eksplisit (dipakai checkbox). Saat item
+  /// ditandai lunas, semua pengingatnya dibatalkan.
   Future<void> setPaid(String id, bool isPaid) async {
     final existing = _repo.getById(id);
     if (existing == null || existing.isPaid == isPaid) return;
     await _repo.update(existing.copyWith(isPaid: isPaid));
+    if (isPaid) {
+      await NotificationService.cancelItemReminders(id);
+    }
   }
 
   /// Hapus item.
