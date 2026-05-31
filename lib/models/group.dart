@@ -18,26 +18,35 @@ class Group {
   @HiveField(2)
   final DateTime createdAt;
 
+  /// Warna label grup sebagai nilai ARGB32 ([Color.toARGB32]).
+  /// Null untuk grup tanpa warna (mis. data lama sebelum fitur ini ada).
+  @HiveField(3)
+  final int? color;
+
   const Group({
     required this.id,
     required this.title,
     required this.createdAt,
+    this.color,
   });
 
   Group copyWith({
     String? id,
     String? title,
     DateTime? createdAt,
+    int? color,
   }) {
     return Group(
       id: id ?? this.id,
       title: title ?? this.title,
       createdAt: createdAt ?? this.createdAt,
+      color: color ?? this.color,
     );
   }
 
   @override
-  String toString() => 'Group(id: $id, title: $title, createdAt: $createdAt)';
+  String toString() =>
+      'Group(id: $id, title: $title, createdAt: $createdAt, color: $color)';
 
   @override
   bool operator ==(Object other) =>
@@ -45,8 +54,9 @@ class Group {
       other is Group &&
           other.id == id &&
           other.title == title &&
-          other.createdAt == createdAt;
+          other.createdAt == createdAt &&
+          other.color == color;
 
   @override
-  int get hashCode => Object.hash(id, title, createdAt);
+  int get hashCode => Object.hash(id, title, createdAt, color);
 }

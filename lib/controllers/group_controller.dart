@@ -15,22 +15,33 @@ class GroupController extends Notifier<void> {
 
   GroupRepository get _repo => ref.read(groupRepositoryProvider);
 
-  /// Tambah grup baru. Mengembalikan grup yang dibuat.
-  Future<Group> add(String title) async {
+  /// Tambah grup baru. [color] null berarti grup tanpa warna.
+  /// Mengembalikan grup yang dibuat.
+  Future<Group> add(String title, {int? color}) async {
     final group = Group(
       id: _uuid.v4(),
       title: title.trim(),
       createdAt: DateTime.now(),
+      color: color,
     );
     await _repo.add(group);
     return group;
   }
 
-  /// Ganti nama grup. Tidak melakukan apa-apa jika grup tidak ditemukan.
-  Future<void> rename(String id, String title) async {
+  /// Perbarui nama dan warna grup sekaligus. [color] null menghapus warna.
+  /// Tidak melakukan apa-apa jika grup tidak ditemukan.
+  Future<void> edit(String id, {required String title, int? color}) async {
     final existing = _repo.getById(id);
     if (existing == null) return;
-    await _repo.update(existing.copyWith(title: title.trim()));
+    // Bangun ulang langsung (bukan copyWith) agar warna bisa dikosongkan.
+    await _repo.update(
+      Group(
+        id: existing.id,
+        title: title.trim(),
+        createdAt: existing.createdAt,
+        color: color,
+      ),
+    );
   }
 
   /// Hapus grup beserta seluruh item di dalamnya (cascade di repository).

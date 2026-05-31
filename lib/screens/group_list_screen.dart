@@ -68,6 +68,7 @@ class _GroupTile extends ConsumerWidget {
         return false;
       },
       child: ListTile(
+        leading: _GroupColorDot(colorValue: group.color),
         title: Text(group.title),
         subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
         trailing: const Icon(Icons.chevron_right),
@@ -103,6 +104,30 @@ Future<bool> _confirmDeleteGroup(BuildContext context, String title) async {
     ),
   );
   return result ?? false;
+}
+
+/// Dot warna label grup di kiri baris. Saat grup tanpa warna ([colorValue]
+/// null) ditampilkan lingkaran outline netral agar layout tetap rapi.
+class _GroupColorDot extends StatelessWidget {
+  const _GroupColorDot({required this.colorValue});
+
+  final int? colorValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorValue != null ? Color(colorValue!) : null;
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: color ?? Colors.transparent,
+        shape: BoxShape.circle,
+        border: color == null
+            ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
+            : null,
+      ),
+    );
+  }
 }
 
 class _DeleteBackground extends StatelessWidget {

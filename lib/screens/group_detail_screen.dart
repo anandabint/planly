@@ -32,8 +32,19 @@ class GroupDetailScreen extends ConsumerWidget {
     final totals = ref.watch(groupTotalsProvider(groupId));
     final itemsAsync = ref.watch(itemsStreamProvider(groupId));
 
+    // Warna grup dipakai sebagai warna AppBar; foreground dihitung dari
+    // luminance agar teks/ikon tetap terbaca. Null = warna default tema.
+    final groupColor = group.color != null ? Color(group.color!) : null;
+    final onGroupColor = groupColor != null
+        ? (ThemeData.estimateBrightnessForColor(groupColor) == Brightness.dark
+            ? Colors.white
+            : Colors.black)
+        : null;
+
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: groupColor,
+        foregroundColor: onGroupColor,
         title: Text(group.title),
         actions: [
           IconButton(
