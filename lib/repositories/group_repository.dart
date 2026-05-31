@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/group.dart';
 import 'item_repository.dart';
@@ -12,6 +13,7 @@ class GroupRepository {
 
   final Box<Group> _box;
   final ItemRepository _itemRepository;
+  final _uuid = Uuid();
 
   /// Semua grup, terurut dari yang terbaru.
   List<Group> getAll() {
@@ -28,6 +30,45 @@ class GroupRepository {
 
   /// Perbarui grup yang sudah ada (key sama = ditimpa).
   Future<void> update(Group group) => _box.put(group.id, group);
+
+  /// Duplikat sebuah grup beserta seluruh itemnya.
+  ///
+  /// Grup baru memakai judul "judul-asli (Salinan)", ID baru, dan mewarisi
+  /// warna label grup asal. Tiap item disalin dengan ID & groupId baru,
+  /// [Item.isPaid] direset ke false, serta tenggat dan seluruh flag pengingat
+  /// dikosongkan (dueDate null, remindH7/H3/H1/H0 false) sehingga salinan tidak
+  /// menjadwalkan notifikasi apa pun. Nama, biaya, dan sortOrder dipertahankan.
+  ///
+  /// Mengembalikan ID grup baru, atau null jika grup asal tidak ditemukan.
+  Future<String?> duplicateGroup(String groupId) async {
+    final original = getById(groupId);
+    if (original == null) return null;
+
+    final newGroup = Group(
+      id: _uuid.v4(),
+      title: '${original.title} (Salinan)',
+      createdAt: DateTime.now(),
+      color: original.color,
+    );
+    await add(newGroup);
+
+    for (final item in _itemRepository.getByGroup(groupId)) {
+      await _itemRepository.add(
+        item.copyWith(
+          id: _uuid.v4(),
+          groupId: newGroup.id,
+          isPaid: false,
+          clearDueDate: true,
+          remindH7: false,
+          remindH3: false,
+          remindH1: false,
+          remindH0: false,
+        ),
+      );
+    }
+
+    return newGroup.id;
+  }
 
   /// Hapus grup beserta semua item di dalamnya (cascade delete).
   Future<void> delete(String id) async {

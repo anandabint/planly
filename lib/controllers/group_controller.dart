@@ -44,6 +44,10 @@ class GroupController extends Notifier<void> {
     );
   }
 
+  /// Duplikat grup beserta itemnya (item disalin dengan status belum bayar).
+  /// Mengembalikan ID grup baru, atau null jika grup asal tidak ditemukan.
+  Future<String?> duplicate(String groupId) => _repo.duplicateGroup(groupId);
+
   /// Hapus grup beserta seluruh item di dalamnya (cascade di repository).
   Future<void> delete(String id) => _repo.delete(id);
 }

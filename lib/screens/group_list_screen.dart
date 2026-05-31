@@ -71,7 +71,26 @@ class _GroupTile extends ConsumerWidget {
         leading: _GroupColorDot(colorValue: group.color),
         title: Text(group.title),
         subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert),
+          onSelected: (value) async {
+            final notifier = ref.read(groupControllerProvider.notifier);
+            if (value == 'duplicate') {
+              final messenger = ScaffoldMessenger.of(context);
+              await notifier.duplicate(group.id);
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Grup diduplikat')),
+              );
+            } else if (value == 'delete') {
+              final confirmed = await _confirmDeleteGroup(context, group.title);
+              if (confirmed) await notifier.delete(group.id);
+            }
+          },
+          itemBuilder: (context) => const <PopupMenuEntry<String>>[
+            PopupMenuItem(value: 'duplicate', child: Text('Duplikat')),
+            PopupMenuItem(value: 'delete', child: Text('Hapus')),
+          ],
+        ),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
