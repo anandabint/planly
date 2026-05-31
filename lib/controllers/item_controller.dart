@@ -22,6 +22,11 @@ class ItemController extends Notifier<void> {
     required String groupId,
     required String name,
     int? cost,
+    DateTime? dueDate,
+    bool remindH7 = false,
+    bool remindH3 = false,
+    bool remindH1 = false,
+    bool remindH0 = false,
   }) async {
     final item = Item(
       id: _uuid.v4(),
@@ -29,23 +34,45 @@ class ItemController extends Notifier<void> {
       name: name.trim(),
       cost: cost,
       sortOrder: _repo.nextSortOrder(groupId),
+      dueDate: dueDate,
+      remindH7: remindH7,
+      remindH3: remindH3,
+      remindH1: remindH1,
+      remindH0: remindH0,
     );
     await _repo.add(item);
     return item;
   }
 
   /// Edit item. Field yang null dibiarkan apa adanya. Untuk mengosongkan
-  /// biaya, set [clearCost] ke true (bukan dengan mengirim cost null).
+  /// biaya/tenggat, set [clearCost]/[clearDueDate] ke true (bukan dengan
+  /// mengirim nilai null).
   Future<void> edit({
     required String id,
     String? name,
     int? cost,
     bool clearCost = false,
+    DateTime? dueDate,
+    bool clearDueDate = false,
+    bool? remindH7,
+    bool? remindH3,
+    bool? remindH1,
+    bool? remindH0,
   }) async {
     final existing = _repo.getById(id);
     if (existing == null) return;
     await _repo.update(
-      existing.copyWith(name: name?.trim(), cost: cost, clearCost: clearCost),
+      existing.copyWith(
+        name: name?.trim(),
+        cost: cost,
+        clearCost: clearCost,
+        dueDate: dueDate,
+        clearDueDate: clearDueDate,
+        remindH7: remindH7,
+        remindH3: remindH3,
+        remindH1: remindH1,
+        remindH0: remindH0,
+      ),
     );
   }
 
