@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'finance_screen.dart';
 import 'group_list_screen.dart';
 import 'setting_screen.dart';
 
@@ -21,7 +22,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _tabs = <Widget>[
     _ComingSoon(title: 'Tasks', icon: Icons.checklist_outlined),
-    _ComingSoon(title: 'Finance', icon: Icons.account_balance_wallet_outlined),
+    FinanceScreen(),
     GroupListScreen(),
     SettingScreen(),
   ];
