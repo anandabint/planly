@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../controllers/item_controller.dart';
+import '../models/group_totals.dart';
+import '../models/item.dart';
+import '../providers/group_providers.dart';
+import '../providers/item_providers.dart';
+import '../utils/currency.dart';
+import 'group_form_screen.dart';
+import 'item_form_screen.dart';
+
+/// Layar 2: detail satu grup — summary bar + daftar item.
+class GroupDetailScreen extends ConsumerWidget {
+  const GroupDetailScreen({super.key, required this.groupId});
+
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final group = ref.watch(groupByIdProvider(groupId));
+
+    // Grup sudah dihapus (mis. dari layar lain) -> tampilkan fallback.
+    if (group == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Grup tidak ditemukan.')),
+      );
+    }
+
+    final totals = ref.watch(groupTotalsProvider(groupId));
+    final itemsAsync = ref.watch(itemsStreamProvider(groupId));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(group.title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit grup',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GroupFormScreen(group: group),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _SummaryBar(totals: totals),
+          const Divider(height: 1),
+          Expanded(
+            child: itemsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => Center(child: Text('Gagal memuat: $error')),
+              data: (items) {
+                if (items.isEmpty) {
+                  return _EmptyItems();
+                }
+                return ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) =>
+                      _ItemTile(item: items[index]),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ItemFormScreen(groupId: groupId),
+          ),
+        ),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class _SummaryBar extends StatelessWidget {
+  const _SummaryBar({required this.totals});
+
+  final GroupTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      color: scheme.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      child: Row(
+        children: [
+          _SummaryCell(label: 'Belum bayar', value: totals.unpaid),
+          _SummaryCell(label: 'Sudah bayar', value: totals.paid),
+          _SummaryCell(label: 'Total', value: totals.total, emphasize: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryCell extends StatelessWidget {
+  const _SummaryCell({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final int value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Column(
+        children: [
+          Text(label, style: theme.textTheme.labelMedium),
+          const SizedBox(height: 4),
+          Text(
+            formatRupiah(value),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: emphasize ? FontWeight.bold : FontWeight.w500,
+              color: emphasize ? theme.colorScheme.primary : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemTile extends ConsumerWidget {
+  const _ItemTile({required this.item});
+
+  final Item item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(itemControllerProvider.notifier);
+    final paidStyle = item.isPaid
+        ? TextStyle(
+            decoration: TextDecoration.lineThrough,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          )
+        : null;
+
+    return Dismissible(
+      key: ValueKey(item.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        color: Colors.red,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      confirmDismiss: (_) async {
+        final messenger = ScaffoldMessenger.of(context);
+        await controller.delete(item.id);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('"${item.name}" dihapus'),
+            action: SnackBarAction(
+              label: 'Urungkan',
+              onPressed: () => controller.restore(item),
+            ),
+          ),
+        );
+        // Selalu false: stream yang menghapus baris dari list.
+        return false;
+      },
+      child: ListTile(
+        leading: Checkbox(
+          value: item.isPaid,
+          onChanged: (value) => controller.setPaid(item.id, value ?? false),
+        ),
+        title: Text(item.name, style: paidStyle),
+        trailing: Text(
+          formatRupiah(item.cost),
+          style: paidStyle ?? Theme.of(context).textTheme.bodyLarge,
+        ),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ItemFormScreen(groupId: item.groupId, item: item),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyItems extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.checklist_outlined, size: 64, color: color),
+            const SizedBox(height: 16),
+            Text(
+              'Belum ada item.\nTekan + untuk menambah item.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

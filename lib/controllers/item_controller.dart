@@ -64,6 +64,10 @@ class ItemController extends Notifier<void> {
 
   /// Hapus item.
   Future<void> delete(String id) => _repo.delete(id);
+
+  /// Kembalikan item yang baru saja dihapus (untuk fitur undo). Disimpan ulang
+  /// apa adanya sehingga id dan sortOrder tetap sama.
+  Future<void> restore(Item item) => _repo.add(item);
 }
 
 final itemControllerProvider =

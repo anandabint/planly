@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/hive_setup.dart';
 import 'providers/box_providers.dart';
+import 'screens/group_list_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,23 +34,9 @@ class KeperluanApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
       ),
-      // TODO: ganti dengan layar Daftar Grup setelah UI dibuat.
-      home: const _StartupPlaceholder(),
-    );
-  }
-}
-
-/// Placeholder sementara sampai layar Daftar Grup dibuat.
-class _StartupPlaceholder extends StatelessWidget {
-  const _StartupPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Keperluan')),
-      body: const Center(
-        child: Text('Hive + Riverpod siap. Layar menyusul.'),
-      ),
+      // Navigasi antar layar dilakukan lewat Navigator.push dengan
+      // MaterialPageRoute (type-safe karena tiap layar butuh argumen).
+      home: const GroupListScreen(),
     );
   }
 }
