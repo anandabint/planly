@@ -403,5 +403,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyBody =>
-      'All data is stored locally on your device. No data is sent to any server.';
+      'Planly is designed with privacy as the top priority.\n\n- All data is stored locally on your device\n- No internet connection is required\n- No account or login is needed\n- The developer has no access to your data\n- No ads or activity tracking\n- Camera permission is used only for payment proof photos\n- Notification permission is only for due-date reminders\n\nThe source code of this app is open and can be inspected at github.com/anandabint/planly';
 }

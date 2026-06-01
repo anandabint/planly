@@ -400,5 +400,5 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacyPolicyBody =>
-      'Semua data tersimpan lokal di perangkat Anda. Tidak ada data yang dikirim ke server.';
+      'Planly dirancang dengan privasi sebagai prioritas utama.\n\n- Semua data tersimpan lokal di perangkat Anda\n- Tidak ada koneksi internet yang dibutuhkan\n- Tidak ada akun atau login yang diperlukan\n- Developer tidak memiliki akses ke data Anda\n- Tidak ada iklan atau pelacakan aktivitas\n- Izin kamera hanya digunakan untuk foto bukti bayar\n- Izin notifikasi hanya untuk pengingat jatuh tempo\n\nKode sumber aplikasi ini terbuka dan dapat diperiksa di github.com/anandabint/planly';
 }
