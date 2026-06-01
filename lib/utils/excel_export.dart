@@ -38,14 +38,18 @@ Future<String> exportAllGroupsToExcel(
   final defaultSheet = excel.getDefaultSheet() ?? excel.tables.keys.first;
 
   final usedNames = <String>{};
-  for (final entry in entries) {
+  for (var i = 0; i < entries.length; i++) {
+    final entry = entries[i];
     final name = _uniqueSheetName(entry.group.title, usedNames);
+    // Grup pertama mewarisi sheet bawaan lewat rename; grup berikutnya memakai
+    // sheet baru. Sengaja TIDAK memakai excel.delete() pada sheet default:
+    // operasi itu menyisakan sheet kosong sebagai sheet pertama/aktif sehingga
+    // file hasil tampak kosong saat dibuka — itulah akar bug "Export Semua
+    // Grup". Pola rename ini sama dengan exportGroupToExcel yang sudah jalan.
+    if (i == 0 && name != defaultSheet) {
+      excel.rename(defaultSheet, name);
+    }
     _writeGroupSheet(excel[name], entry.items);
-  }
-
-  // Hapus sheet default bawaan kalau tidak terpakai oleh grup mana pun.
-  if (!usedNames.contains(defaultSheet) && excel.tables.length > 1) {
-    excel.delete(defaultSheet);
   }
 
   return _saveWorkbook(excel, 'Planly - Semua Grup');

@@ -1,17 +1,28 @@
-# keperluan
+# Planly
 
-A new Flutter project.
+> Rencanakan keperluan, pantau biaya, capai lebih banyak.
 
-## Getting Started
+Planly adalah aplikasi Android untuk mencatat daftar keperluan
+pribadi lengkap dengan estimasi biaya dan pengingat jatuh tempo.
 
-This project is a starting point for a Flutter application.
+## Download
+[⬇️ Download APK Terbaru](https://github.com/anandabint/planly/releases/latest)
 
-A few resources to get you started if this is your first Flutter project:
+## Fitur
+- Grup keperluan dengan warna label
+- Prioritas item & pengingat notifikasi
+- Export ke Excel & teks
+- Foto bukti bayar
+- Ringkasan keuangan (Tab Finance)
+- Task list lintas grup (Tab Tasks)
+- Dark mode
+- Bahasa Indonesia & English
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Screenshot
+_Coming soon_
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Developer
+Ananda Bintang R. — [@anandabint](https://instagram.com/anandabint)
+
+## License
+MIT License

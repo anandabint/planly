@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -13,6 +14,8 @@ import '../theme/app_colors.dart';
 import '../utils/currency.dart';
 import '../utils/excel_export.dart';
 import '../utils/group_export.dart';
+import '../utils/page_transitions.dart';
+import '../widgets/skeleton_loader.dart';
 import 'group_form_screen.dart';
 import 'item_form_screen.dart';
 
@@ -102,8 +105,8 @@ class GroupDetailScreen extends ConsumerWidget {
             tooltip: l10n.editGroupTooltip,
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => GroupFormScreen(group: group),
+              SlidePageRoute(
+                page: GroupFormScreen(group: group),
               ),
             ),
           ),
@@ -115,8 +118,15 @@ class GroupDetailScreen extends ConsumerWidget {
           const Divider(height: 1),
           Expanded(
             child: itemsAsync.when(
-              loading: () =>
-              const Center(child: CircularProgressIndicator()),
+              loading: () => ListView(
+                padding: const EdgeInsets.only(top: 4, bottom: 16),
+                children: const [
+                  SkeletonItemCard(),
+                  SkeletonItemCard(),
+                  SkeletonItemCard(),
+                  SkeletonItemCard(),
+                ],
+              ),
               error: (error, _) =>
                   Center(child: Text(l10n.loadFailed(error.toString()))),
               data: (items) {
@@ -136,12 +146,13 @@ class GroupDetailScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ItemFormScreen(groupId: groupId),
-          ),
-        ),
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          Navigator.push(
+            context,
+            SlidePageRoute(page: ItemFormScreen(groupId: groupId)),
+          );
+        },
         child: const Icon(Icons.add),
       ),
     );
@@ -247,6 +258,7 @@ class _ItemTile extends ConsumerWidget {
           child: const Icon(Icons.delete, color: Colors.white),
         ),
         confirmDismiss: (_) async {
+          HapticFeedback.lightImpact();
           final messenger = ScaffoldMessenger.of(context);
           await controller.delete(item.id);
           final snackBar = messenger.showSnackBar(
@@ -286,8 +298,10 @@ class _ItemTile extends ConsumerWidget {
                   child: ListTile(
                     leading: Checkbox(
                       value: item.isPaid,
-                      onChanged: (value) =>
-                          controller.setPaid(item.id, value ?? false),
+                      onChanged: (value) {
+                        HapticFeedback.lightImpact();
+                        controller.setPaid(item.id, value ?? false);
+                      },
                     ),
                     title: Text(item.name, style: paidStyle),
                     trailing: Row(
@@ -310,8 +324,8 @@ class _ItemTile extends ConsumerWidget {
                     ),
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) =>
+                      SlidePageRoute(
+                        page:
                             ItemFormScreen(groupId: item.groupId, item: item),
                       ),
                     ),

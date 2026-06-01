@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -11,6 +12,8 @@ import '../providers/group_providers.dart';
 import '../providers/summary_providers.dart';
 import '../theme/app_colors.dart';
 import '../utils/currency.dart';
+import '../utils/page_transitions.dart';
+import '../widgets/skeleton_loader.dart';
 import 'group_detail_screen.dart';
 import 'group_form_screen.dart';
 
@@ -30,8 +33,15 @@ class GroupListScreen extends ConsumerWidget {
           const _HeaderCard(),
           Expanded(
             child: groupsAsync.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => ListView(
+                padding: const EdgeInsets.only(top: 4, bottom: 16),
+                children: const [
+                  SkeletonGroupCard(),
+                  SkeletonGroupCard(),
+                  SkeletonGroupCard(),
+                  SkeletonGroupCard(),
+                ],
+              ),
               error: (error, _) =>
                   Center(child: Text(l10n.loadFailed(error.toString()))),
               data: (groups) {
@@ -53,10 +63,13 @@ class GroupListScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const GroupFormScreen()),
-        ),
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          Navigator.push(
+            context,
+            SlidePageRoute(page: const GroupFormScreen()),
+          );
+        },
         child: const Icon(Icons.add),
       ),
     );
@@ -257,8 +270,8 @@ class _GroupTile extends ConsumerWidget {
             ),
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => GroupDetailScreen(groupId: group.id),
+              SlidePageRoute(
+                page: GroupDetailScreen(groupId: group.id),
               ),
             ),
           ),

@@ -7,6 +7,8 @@ import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
 import '../providers/summary_providers.dart';
 import '../utils/currency.dart';
+import '../utils/page_transitions.dart';
+import '../widgets/skeleton_loader.dart';
 import 'group_detail_screen.dart';
 
 /// Tab Finance: ringkasan keuangan seluruh grup — total belum/sudah bayar
@@ -22,7 +24,14 @@ class FinanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.financeTitle)),
       body: groupsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
+          children: const [
+            SkeletonGroupCard(),
+            SkeletonGroupCard(),
+            SkeletonGroupCard(),
+          ],
+        ),
         error: (error, _) =>
             Center(child: Text(l10n.loadFailed(error.toString()))),
         data: (groups) {
@@ -197,8 +206,8 @@ class _GroupSummaryTile extends ConsumerWidget {
         child: InkWell(
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => GroupDetailScreen(groupId: group.id),
+            SlidePageRoute(
+              page: GroupDetailScreen(groupId: group.id),
             ),
           ),
           child: Padding(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -9,6 +10,8 @@ import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
 import '../theme/app_colors.dart';
 import '../utils/currency.dart';
+import '../utils/page_transitions.dart';
+import '../widgets/skeleton_loader.dart';
 import 'group_detail_screen.dart';
 
 /// Filter yang tersedia di tab Tugas.
@@ -51,7 +54,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         bottom: _buildFilterBar(context),
       ),
       body: groupsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
+          children: const [
+            SkeletonItemCard(),
+            SkeletonItemCard(),
+            SkeletonItemCard(),
+            SkeletonItemCard(),
+          ],
+        ),
         error: (error, _) =>
             Center(child: Text(l10n.loadFailed(error.toString()))),
         data: (groups) {
@@ -238,8 +249,8 @@ class _TaskCard extends ConsumerWidget {
         child: InkWell(
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => GroupDetailScreen(groupId: item.groupId),
+            SlidePageRoute(
+              page: GroupDetailScreen(groupId: item.groupId),
             ),
           ),
           child: IntrinsicHeight(
@@ -325,6 +336,7 @@ class _TaskCard extends ConsumerWidget {
 
   /// Tandai lunas dari daftar tugas; tampilkan snackbar dengan opsi urungkan.
   void _markPaid(BuildContext context, WidgetRef ref, bool paid) {
+    HapticFeedback.lightImpact();
     final l10n = AppLocalizations.of(context)!;
     final notifier = ref.read(itemControllerProvider.notifier);
     notifier.setPaid(item.id, paid);
