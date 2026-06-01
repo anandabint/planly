@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../controllers/group_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/group.dart';
 import '../providers/group_providers.dart';
 import '../providers/summary_providers.dart';
@@ -18,10 +20,11 @@ class GroupListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final groupsAsync = ref.watch(groupsStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Planly')),
+      appBar: AppBar(title: Text(l10n.appName)),
       body: Column(
         children: [
           const _HeaderCard(),
@@ -30,13 +33,12 @@ class GroupListScreen extends ConsumerWidget {
               loading: () =>
                   const Center(child: CircularProgressIndicator()),
               error: (error, _) =>
-                  Center(child: Text('Gagal memuat: $error')),
+                  Center(child: Text(l10n.loadFailed(error.toString()))),
               data: (groups) {
                 if (groups.isEmpty) {
-                  return const _EmptyState(
+                  return _EmptyState(
                     icon: Icons.inbox_outlined,
-                    message:
-                        'Belum ada grup.\nTekan + untuk membuat grup baru.',
+                    message: l10n.groupsEmpty,
                   );
                 }
                 return ListView.builder(
@@ -94,6 +96,8 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
     final totalUnpaid = ref.watch(totalUnpaidAllGroupsProvider);
     final urgentCount = ref.watch(urgentItemCountAllGroupsProvider);
 
@@ -105,7 +109,7 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _formatFullDate(_now),
+              DateFormat.yMMMMEEEEd(locale).format(_now),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
@@ -113,7 +117,7 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              _greeting(_now.hour),
+              _greetingText(l10n, _now.hour),
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
               ),
@@ -123,15 +127,15 @@ class _HeaderCardState extends ConsumerState<_HeaderCard> {
               children: [
                 Expanded(
                   child: _HeaderMetric(
-                    label: 'Belum bayar',
+                    label: l10n.unpaid,
                     value: formatRupiah(totalUnpaid),
                     color: theme.colorScheme.onSurface,
                   ),
                 ),
                 Expanded(
                   child: _HeaderMetric(
-                    label: 'Mendesak',
-                    value: '$urgentCount item',
+                    label: l10n.urgent,
+                    value: l10n.urgentItemsCount(urgentCount),
                     color: urgentCount > 0
                         ? theme.colorScheme.error
                         : theme.colorScheme.onSurfaceVariant,
@@ -182,30 +186,12 @@ class _HeaderMetric extends StatelessWidget {
   }
 }
 
-/// Nama hari (Senin..Minggu) sesuai [DateTime.weekday] (1=Senin..7=Minggu).
-const _weekdayNames = [
-  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
-];
-
-/// Nama bulan (Januari..Desember) sesuai [DateTime.month] (1..12).
-const _monthNames = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
-/// Format tanggal lengkap Bahasa Indonesia, mis. "Senin, 1 Juni 2026".
-/// Sengaja manual agar tidak bergantung pada inisialisasi locale intl.
-String _formatFullDate(DateTime d) {
-  return '${_weekdayNames[d.weekday - 1]}, '
-      '${d.day} ${_monthNames[d.month - 1]} ${d.year}';
-}
-
-/// Sapaan otomatis berdasarkan jam (24 jam).
-String _greeting(int hour) {
-  if (hour >= 4 && hour < 11) return 'Selamat pagi ☀️';
-  if (hour >= 11 && hour < 15) return 'Selamat siang 🌤️';
-  if (hour >= 15 && hour < 18) return 'Selamat sore 🌅';
-  return 'Selamat malam 🌙';
+/// Sapaan otomatis berdasarkan jam (24 jam), mengikuti bahasa aktif.
+String _greetingText(AppLocalizations l10n, int hour) {
+  if (hour >= 4 && hour < 11) return l10n.greetingMorning;
+  if (hour >= 11 && hour < 15) return l10n.greetingAfternoon;
+  if (hour >= 15 && hour < 18) return l10n.greetingEvening;
+  return l10n.greetingNight;
 }
 
 class _GroupTile extends ConsumerWidget {
@@ -215,6 +201,7 @@ class _GroupTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final totals = ref.watch(groupTotalsProvider(group.id));
     final urgentCount = ref.watch(urgentItemCountProvider(group.id));
 
@@ -246,7 +233,7 @@ class _GroupTile extends ConsumerWidget {
                 ],
               ],
             ),
-            subtitle: Text('Belum bayar: ${formatRupiah(totals.unpaid)}'),
+            subtitle: Text(l10n.unpaidColon(formatRupiah(totals.unpaid))),
             trailing: PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
               onSelected: (value) async {
@@ -255,7 +242,7 @@ class _GroupTile extends ConsumerWidget {
                   final messenger = ScaffoldMessenger.of(context);
                   await notifier.duplicate(group.id);
                   messenger.showSnackBar(
-                    const SnackBar(content: Text('Grup diduplikat')),
+                    SnackBar(content: Text(l10n.groupDuplicated)),
                   );
                 } else if (value == 'delete') {
                   final confirmed =
@@ -263,9 +250,9 @@ class _GroupTile extends ConsumerWidget {
                   if (confirmed) await notifier.delete(group.id);
                 }
               },
-              itemBuilder: (context) => const <PopupMenuEntry<String>>[
-                PopupMenuItem(value: 'duplicate', child: Text('Duplikat')),
-                PopupMenuItem(value: 'delete', child: Text('Hapus')),
+              itemBuilder: (context) => <PopupMenuEntry<String>>[
+                PopupMenuItem(value: 'duplicate', child: Text(l10n.duplicate)),
+                PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
               ],
             ),
             onTap: () => Navigator.push(
@@ -282,21 +269,20 @@ class _GroupTile extends ConsumerWidget {
 }
 
 Future<bool> _confirmDeleteGroup(BuildContext context, String title) async {
+  final l10n = AppLocalizations.of(context)!;
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Hapus grup?'),
-      content: Text(
-        'Grup "$title" beserta semua item di dalamnya akan dihapus permanen.',
-      ),
+      title: Text(l10n.deleteGroupTitle),
+      content: Text(l10n.deleteGroupMessage(title)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Hapus'),
+          child: Text(l10n.delete),
         ),
       ],
     ),

@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/settings_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/repository_providers.dart';
 import '../utils/excel_export.dart';
 
@@ -13,24 +14,25 @@ class SettingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
           // ── TAMPILAN ──────────────────────────────────────────────
-          _SectionHeader('Tampilan'),
+          _SectionHeader(l10n.sectionDisplay),
           SwitchListTile(
             secondary: const Icon(Icons.dark_mode_outlined),
-            title: const Text('Mode gelap'),
+            title: Text(l10n.darkMode),
             value: settings.darkMode,
             onChanged: controller.setDarkMode,
           ),
           ListTile(
             leading: const Icon(Icons.language_outlined),
-            title: const Text('Bahasa'),
+            title: Text(l10n.language),
             subtitle: Text(_languageLabel(settings.language)),
             onTap: () async {
               final picked = await _pickLanguage(context, settings.language);
@@ -41,16 +43,16 @@ class SettingScreen extends ConsumerWidget {
           ),
 
           // ── NOTIFIKASI ────────────────────────────────────────────
-          _SectionHeader('Notifikasi'),
+          _SectionHeader(l10n.sectionNotifications),
           SwitchListTile(
             secondary: const Icon(Icons.notifications_outlined),
-            title: const Text('Aktifkan notifikasi'),
+            title: Text(l10n.enableNotifications),
             value: settings.notifEnabled,
             onChanged: controller.setNotifEnabled,
           ),
           ListTile(
             leading: const Icon(Icons.schedule_outlined),
-            title: const Text('Jam pengingat hari-H'),
+            title: Text(l10n.reminderHour),
             subtitle: Text(_formatHour(settings.remindHour)),
             enabled: settings.notifEnabled,
             onTap: () async {
@@ -63,38 +65,38 @@ class SettingScreen extends ConsumerWidget {
           ),
 
           // ── DATA ──────────────────────────────────────────────────
-          _SectionHeader('Data'),
+          _SectionHeader(l10n.sectionData),
           ListTile(
             leading: const Icon(Icons.file_download_outlined),
-            title: const Text('Export semua grup ke Excel'),
+            title: Text(l10n.exportAllExcel),
             onTap: () => _exportAllGroups(context, ref),
           ),
           ListTile(
             leading: Icon(Icons.delete_forever_outlined,
                 color: Theme.of(context).colorScheme.error),
             title: Text(
-              'Hapus semua data',
+              l10n.deleteAllData,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             onTap: () => _confirmDeleteAll(context, ref),
           ),
 
           // ── TENTANG ───────────────────────────────────────────────
-          _SectionHeader('Tentang'),
-          const ListTile(
-            leading: Icon(Icons.apps_outlined),
-            title: Text('Nama aplikasi'),
-            subtitle: Text('Planly'),
+          _SectionHeader(l10n.sectionAbout),
+          ListTile(
+            leading: const Icon(Icons.apps_outlined),
+            title: Text(l10n.appNameLabel),
+            subtitle: const Text('Planly'),
           ),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Versi'),
-            subtitle: Text('1.0.0'),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.version),
+            subtitle: const Text('1.0.0'),
           ),
-          const ListTile(
-            leading: Icon(Icons.person_outline),
-            title: Text('Developer'),
-            subtitle: Text('Ananda Bintang R.'),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(l10n.developer),
+            subtitle: const Text('Ananda Bintang R.'),
           ),
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined),
@@ -107,7 +109,7 @@ class SettingScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.description_outlined),
-            title: const Text('Lisensi'),
+            title: Text(l10n.license),
             onTap: () => showLicensePage(
               context: context,
               applicationName: 'Planly',
@@ -116,15 +118,15 @@ class SettingScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Kebijakan privasi'),
+            title: Text(l10n.privacyPolicy),
             onTap: () => _showPrivacyDialog(context),
           ),
 
           // ── LAINNYA ───────────────────────────────────────────────
-          _SectionHeader('Lainnya'),
+          _SectionHeader(l10n.sectionOther),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Laporkan bug'),
+            title: Text(l10n.reportBug),
             onTap: () => _openExternalUrl(
               context,
               Uri(scheme: 'mailto', path: 'anandabramadhan@gmail.com'),
@@ -132,9 +134,9 @@ class SettingScreen extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.star_outline),
-            title: const Text('Beri rating aplikasi'),
+            title: Text(l10n.rateApp),
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Segera hadir di Play Store')),
+              SnackBar(content: Text(l10n.comingSoonPlayStore)),
             ),
           ),
           const SizedBox(height: 16),
@@ -156,10 +158,11 @@ String _languageLabel(String code) => _languages[code] ?? _languages['id']!;
 /// Dialog pilih bahasa antarmuka. Untuk sekarang hanya menyimpan preferensi;
 /// terjemahan penuh menyusul.
 Future<String?> _pickLanguage(BuildContext context, String current) {
+  final l10n = AppLocalizations.of(context)!;
   return showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Bahasa'),
+      title: Text(l10n.language),
       content: RadioGroup<String>(
         groupValue: current,
         onChanged: (value) => Navigator.pop(dialogContext, value),
@@ -180,11 +183,12 @@ Future<String?> _pickLanguage(BuildContext context, String current) {
 
 /// Dialog pilih jam pengingat (06.00 / 07.00 / 08.00 / 09.00).
 Future<int?> _pickRemindHour(BuildContext context, int current) {
+  final l10n = AppLocalizations.of(context)!;
   const hours = [6, 7, 8, 9];
   return showDialog<int>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Jam pengingat hari-H'),
+      title: Text(l10n.reminderHour),
       content: RadioGroup<int>(
         groupValue: current,
         onChanged: (value) => Navigator.pop(dialogContext, value),
@@ -205,6 +209,7 @@ Future<int?> _pickRemindHour(BuildContext context, int current) {
 
 /// Export seluruh grup ke satu file Excel lalu buka share sheet.
 Future<void> _exportAllGroups(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   final groupRepo = ref.read(groupRepositoryProvider);
   final itemRepo = ref.read(itemRepositoryProvider);
@@ -212,7 +217,7 @@ Future<void> _exportAllGroups(BuildContext context, WidgetRef ref) async {
   final groups = groupRepo.getAll();
   if (groups.isEmpty) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Belum ada data untuk diexport')),
+      SnackBar(content: Text(l10n.noDataToExport)),
     );
     return;
   }
@@ -224,30 +229,31 @@ Future<void> _exportAllGroups(BuildContext context, WidgetRef ref) async {
   try {
     final path = await exportAllGroupsToExcel(entries);
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(path)], text: 'Export semua grup Planly'),
+      ShareParams(files: [XFile(path)], text: l10n.exportAllShareText),
     );
   } catch (e) {
     messenger.showSnackBar(
-      SnackBar(content: Text('Gagal export Excel: $e')),
+      SnackBar(content: Text(l10n.excelExportFailed(e.toString()))),
     );
   }
 }
 
 /// Konfirmasi ganda lalu hapus semua grup (cascade ke item, foto, pengingat).
 Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
   final first = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Hapus semua data?'),
-      content: const Text('Yakin ingin menghapus semua grup dan item?'),
+      title: Text(l10n.deleteAllTitle),
+      content: Text(l10n.deleteAllMessage),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Ya'),
+          child: Text(l10n.yes),
         ),
       ],
     ),
@@ -257,21 +263,19 @@ Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
   final second = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Tidak bisa dibatalkan'),
-      content: const Text(
-        'Semua data akan dihapus permanen dan tidak bisa dibatalkan. Lanjutkan?',
-      ),
+      title: Text(l10n.cannotBeUndoneTitle),
+      content: Text(l10n.deleteAllConfirmMessage),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),
-          child: const Text('Batal'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(c).colorScheme.error,
           ),
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Hapus semua'),
+          child: Text(l10n.deleteAll),
         ),
       ],
     ),
@@ -284,34 +288,33 @@ Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     await groupRepo.delete(group.id);
   }
   messenger.showSnackBar(
-    const SnackBar(content: Text('Semua data telah dihapus')),
+    SnackBar(content: Text(l10n.allDataDeleted)),
   );
 }
 
 /// Buka URL eksternal (browser/email); tampilkan snackbar bila gagal.
 Future<void> _openExternalUrl(BuildContext context, Uri uri) async {
+  final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
   final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!ok) {
     messenger.showSnackBar(
-      SnackBar(content: Text('Tidak bisa membuka $uri')),
+      SnackBar(content: Text(l10n.cannotOpenUrl(uri.toString()))),
     );
   }
 }
 
 void _showPrivacyDialog(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
   showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Kebijakan privasi'),
-      content: const Text(
-        'Semua data tersimpan lokal di perangkat Anda. '
-        'Tidak ada data yang dikirim ke server.',
-      ),
+      title: Text(l10n.privacyPolicy),
+      content: Text(l10n.privacyPolicyBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c),
-          child: const Text('Tutup'),
+          child: Text(l10n.close),
         ),
       ],
     ),

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'controllers/settings_controller.dart';
 import 'data/hive_setup.dart';
+import 'l10n/app_localizations.dart';
 import 'providers/box_providers.dart';
 import 'screens/main_shell.dart';
 import 'services/notification_service.dart';
@@ -17,6 +20,9 @@ Future<void> main() async {
 
   final boxes = await initHive();
   await NotificationService.init();
+  // Muat data simbol tanggal (intl) agar DateFormat bisa memformat tanggal
+  // sesuai bahasa aktif tanpa perlu koneksi internet.
+  await initializeDateFormatting();
 
   // Inisialisasi selesai — lepas splash agar UI utama tampil.
   FlutterNativeSplash.remove();
@@ -39,9 +45,13 @@ class PlanlyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Dengarkan hanya darkMode agar tema ikut berubah saat toggle diubah.
+    // Dengarkan darkMode & language agar tema dan bahasa ikut berubah secara
+    // reaktif saat diubah di halaman Pengaturan (preferensi dibaca dari Hive
+    // box 'settings' lewat SettingsController).
     final darkMode =
         ref.watch(settingsControllerProvider.select((s) => s.darkMode));
+    final language =
+        ref.watch(settingsControllerProvider.select((s) => s.language));
 
     return MaterialApp(
       title: 'Planly',
@@ -49,6 +59,14 @@ class PlanlyApp extends ConsumerWidget {
       theme: _lightTheme(),
       darkTheme: _darkTheme(),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+      locale: Locale(language),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       // Shell utama dengan bottom navigation; tab default = Groups.
       home: const MainShell(),
     );

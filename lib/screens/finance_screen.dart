@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/group.dart';
 import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
@@ -15,20 +16,22 @@ class FinanceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final groupsAsync = ref.watch(groupsStreamProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Keuangan')),
+      appBar: AppBar(title: Text(l10n.financeTitle)),
       body: groupsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('Gagal memuat: $error')),
+        error: (error, _) =>
+            Center(child: Text(l10n.loadFailed(error.toString()))),
         data: (groups) {
           if (groups.isEmpty) return const _EmptyState();
           return ListView(
             padding: const EdgeInsets.only(top: 4, bottom: 16),
             children: [
               const _SummaryCard(),
-              const _SectionLabel('Ringkasan per grup'),
+              _SectionLabel(l10n.summaryPerGroup),
               for (final group in groups) _GroupSummaryTile(group: group),
             ],
           );
@@ -46,6 +49,7 @@ class _SummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final unpaid = ref.watch(totalUnpaidAllGroupsProvider);
     final urgentCount = ref.watch(urgentItemCountAllGroupsProvider);
 
@@ -74,14 +78,14 @@ class _SummaryCard extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _SummaryMetric(
-                    label: 'Belum bayar',
+                    label: l10n.unpaid,
                     value: formatRupiah(unpaid),
                     color: theme.colorScheme.primary,
                   ),
                 ),
                 Expanded(
                   child: _SummaryMetric(
-                    label: 'Sudah bayar',
+                    label: l10n.paid,
                     value: formatRupiah(paid),
                     color: theme.colorScheme.secondary,
                   ),
@@ -90,7 +94,7 @@ class _SummaryCard extends ConsumerWidget {
             ),
             const Divider(height: 28),
             Text(
-              'Total keseluruhan',
+              l10n.grandTotal,
               style: theme.textTheme.labelMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -110,7 +114,7 @@ class _SummaryCard extends ConsumerWidget {
                       size: 18, color: theme.colorScheme.error),
                   const SizedBox(width: 6),
                   Text(
-                    '$urgentCount item mendesak',
+                    l10n.urgentItemsLabel(urgentCount),
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: theme.colorScheme.error),
                   ),
@@ -168,6 +172,7 @@ class _GroupSummaryTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final totals = ref.watch(groupTotalsProvider(group.id));
 
     // Progres = item lunas / total item. Hitung dari stream item grup ini.
@@ -249,12 +254,12 @@ class _GroupSummaryTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '$paidCount/$totalCount item lunas',
+                      l10n.itemsPaidProgress(paidCount, totalCount),
                       style: theme.textTheme.labelMedium
                           ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     Text(
-                      'Belum bayar ${formatRupiah(totals.unpaid)}',
+                      l10n.unpaidAmount(formatRupiah(totals.unpaid)),
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: theme.colorScheme.onSurface,
@@ -300,6 +305,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return Center(
       child: Padding(
@@ -310,7 +316,7 @@ class _EmptyState extends StatelessWidget {
             Icon(Icons.account_balance_wallet_outlined, size: 64, color: color),
             const SizedBox(height: 16),
             Text(
-              'Belum ada grup.\nBuat grup untuk melihat ringkasan keuangan.',
+              l10n.financeEmpty,
               textAlign: TextAlign.center,
               style: TextStyle(color: color),
             ),

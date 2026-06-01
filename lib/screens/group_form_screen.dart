@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/group_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/group.dart';
 import '../widgets/primary_button.dart';
 
@@ -63,13 +64,14 @@ class _GroupFormScreenState extends ConsumerState<GroupFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Grup' : 'Grup Baru'),
+        title: Text(_isEditing ? l10n.editGroup : l10n.newGroup),
         actions: [
           TextButton(
             onPressed: _save,
-            child: const Text('SIMPAN'),
+            child: Text(l10n.save.toUpperCase()),
           ),
         ],
       ),
@@ -83,20 +85,21 @@ class _GroupFormScreenState extends ConsumerState<GroupFormScreen> {
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Nama grup',
-                hintText: 'mis. Belanja Bulanan',
+              decoration: InputDecoration(
+                labelText: l10n.groupNameLabel,
+                hintText: l10n.groupNameHint,
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Nama grup wajib diisi';
+                  return l10n.groupNameRequired;
                 }
                 return null;
               },
               onFieldSubmitted: (_) => _save(),
             ),
             const SizedBox(height: 24),
-            Text('Warna label', style: Theme.of(context).textTheme.titleSmall),
+            Text(l10n.labelColor,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -115,7 +118,7 @@ class _GroupFormScreenState extends ConsumerState<GroupFormScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            PrimaryButton(label: 'Simpan', onPressed: _save),
+            PrimaryButton(label: l10n.save, onPressed: _save),
           ],
         ),
       ),

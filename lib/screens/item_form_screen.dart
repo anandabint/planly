@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../controllers/item_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/item.dart';
 import '../services/photo_service.dart';
 import '../theme/app_colors.dart';
@@ -88,7 +90,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       initialDate: _dueDate ?? now,
       firstDate: firstDate,
       lastDate: DateTime(now.year + 10),
-      helpText: 'Pilih tanggal jatuh tempo',
+      helpText: AppLocalizations.of(context)!.pickDueDateHelp,
     );
     if (picked != null) {
       setState(() => _dueDate = picked);
@@ -117,7 +119,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Kamera'),
+              title: Text(AppLocalizations.of(context)!.camera),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickPhoto(fromCamera: true);
@@ -125,7 +127,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Galeri'),
+              title: Text(AppLocalizations.of(context)!.gallery),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickPhoto(fromCamera: false);
@@ -207,13 +209,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Item' : 'Item Baru'),
+        title: Text(_isEditing ? l10n.editItem : l10n.newItem),
         actions: [
           TextButton(
             onPressed: _save,
-            child: const Text('SIMPAN'),
+            child: Text(l10n.save.toUpperCase()),
           ),
         ],
       ),
@@ -227,13 +230,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Nama item',
-                hintText: 'mis. Beras 5kg',
+              decoration: InputDecoration(
+                labelText: l10n.itemNameLabel,
+                hintText: l10n.itemNameHint,
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Nama item wajib diisi';
+                  return l10n.itemNameRequired;
                 }
                 return null;
               },
@@ -244,10 +247,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Biaya (opsional)',
+              decoration: InputDecoration(
+                labelText: l10n.costLabel,
                 prefixText: 'Rp ',
-                helperText: 'Kosongkan jika biaya belum diketahui',
+                helperText: l10n.costHelper,
               ),
               onFieldSubmitted: (_) => _save(),
             ),
@@ -258,7 +261,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             const SizedBox(height: 24),
             _buildPhotoSection(context),
             const SizedBox(height: 24),
-            PrimaryButton(label: 'Simpan', onPressed: _save),
+            PrimaryButton(label: l10n.save, onPressed: _save),
           ],
         ),
       ),
@@ -267,25 +270,29 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _buildReminderSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Pengingat', style: theme.textTheme.titleMedium),
+        Text(l10n.reminder, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         // Field tanggal jatuh tempo (opsional).
         InkWell(
           onTap: _pickDueDate,
           borderRadius: BorderRadius.circular(4),
           child: InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Tanggal jatuh tempo (opsional)',
-              prefixIcon: Icon(Icons.event),
+            decoration: InputDecoration(
+              labelText: l10n.dueDateLabel,
+              prefixIcon: const Icon(Icons.event),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
-                    _dueDate == null ? 'Tidak diatur' : _formatDate(_dueDate!),
+                    _dueDate == null
+                        ? l10n.notSet
+                        : DateFormat.yMMMd(locale).format(_dueDate!),
                     style: _dueDate == null
                         ? TextStyle(color: theme.hintColor)
                         : null,
@@ -298,7 +305,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    tooltip: 'Hapus tanggal',
+                    tooltip: l10n.clearDateTooltip,
                     onPressed: _clearDueDate,
                   ),
               ],
@@ -310,26 +317,26 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           const SizedBox(height: 8),
           _reminderCheckbox(
             value: _remindH7,
-            title: 'Ingatkan H-7',
-            subtitle: '7 hari sebelum',
+            title: l10n.remindH7Title,
+            subtitle: l10n.remindH7Subtitle,
             onChanged: (v) => setState(() => _remindH7 = v),
           ),
           _reminderCheckbox(
             value: _remindH3,
-            title: 'Ingatkan H-3',
-            subtitle: '3 hari sebelum',
+            title: l10n.remindH3Title,
+            subtitle: l10n.remindH3Subtitle,
             onChanged: (v) => setState(() => _remindH3 = v),
           ),
           _reminderCheckbox(
             value: _remindH1,
-            title: 'Ingatkan H-1',
-            subtitle: 'Sehari sebelum',
+            title: l10n.remindH1Title,
+            subtitle: l10n.remindH1Subtitle,
             onChanged: (v) => setState(() => _remindH1 = v),
           ),
           _reminderCheckbox(
             value: _remindH0,
-            title: 'Ingatkan hari H',
-            subtitle: 'Pada tanggal jatuh tempo',
+            title: l10n.remindH0Title,
+            subtitle: l10n.remindH0Subtitle,
             onChanged: (v) => setState(() => _remindH0 = v),
           ),
         ],
@@ -339,17 +346,18 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _buildPrioritySection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prioritas', style: theme.textTheme.titleMedium),
+        Text(l10n.priority, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           children: [
-            _priorityChip(0, 'Tidak mendesak', Colors.grey),
-            _priorityChip(1, 'Normal', AppColors.warning),
-            _priorityChip(2, 'Mendesak', AppColors.error),
+            _priorityChip(0, l10n.priorityNone, Colors.grey),
+            _priorityChip(1, l10n.priorityNormal, AppColors.warning),
+            _priorityChip(2, l10n.priorityUrgent, AppColors.error),
           ],
         ),
       ],
@@ -381,16 +389,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _buildPhotoSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Foto bukti bayar', style: theme.textTheme.titleMedium),
+        Text(l10n.paymentProofPhoto, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         if (_photoPath == null)
           OutlinedButton.icon(
             onPressed: _showPhotoSourceSheet,
             icon: const Icon(Icons.add_a_photo_outlined),
-            label: const Text('Tambah Foto'),
+            label: Text(l10n.addPhoto),
           )
         else
           _buildPhotoPreview(context),
@@ -431,7 +440,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             clipBehavior: Clip.antiAlias,
             child: IconButton(
               icon: const Icon(Icons.close, color: Colors.white),
-              tooltip: 'Hapus foto',
+              tooltip: AppLocalizations.of(context)!.removePhotoTooltip,
               onPressed: () => _setPhoto(null),
             ),
           ),
@@ -457,13 +466,4 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     );
   }
 
-  /// Format tanggal ringkas dalam Bahasa Indonesia tanpa bergantung pada
-  /// inisialisasi locale intl (mis. "15 Jun 2026").
-  static String _formatDate(DateTime d) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
-  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import 'finance_screen.dart';
 import 'group_list_screen.dart';
@@ -30,6 +31,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
       bottomNavigationBar: BottomNavigationBar(
@@ -38,27 +40,28 @@ class _MainShellState extends State<MainShell> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppColors.secondary,
         unselectedItemColor: Colors.grey,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: _NavIcon(Icons.checklist_outlined),
-            activeIcon: _NavIcon(Icons.checklist_outlined, active: true),
-            label: 'Tasks',
+            icon: const _NavIcon(Icons.checklist_outlined),
+            activeIcon: const _NavIcon(Icons.checklist_outlined, active: true),
+            label: l10n.tabTasks,
           ),
           BottomNavigationBarItem(
-            icon: _NavIcon(Icons.account_balance_wallet_outlined),
-            activeIcon:
-                _NavIcon(Icons.account_balance_wallet_outlined, active: true),
-            label: 'Finance',
+            icon: const _NavIcon(Icons.account_balance_wallet_outlined),
+            activeIcon: const _NavIcon(
+                Icons.account_balance_wallet_outlined,
+                active: true),
+            label: l10n.tabFinance,
           ),
           BottomNavigationBarItem(
-            icon: _NavIcon(Icons.folder_outlined),
-            activeIcon: _NavIcon(Icons.folder_outlined, active: true),
-            label: 'Groups',
+            icon: const _NavIcon(Icons.folder_outlined),
+            activeIcon: const _NavIcon(Icons.folder_outlined, active: true),
+            label: l10n.tabGroups,
           ),
           BottomNavigationBarItem(
-            icon: _NavIcon(Icons.settings_outlined),
-            activeIcon: _NavIcon(Icons.settings_outlined, active: true),
-            label: 'Settings',
+            icon: const _NavIcon(Icons.settings_outlined),
+            activeIcon: const _NavIcon(Icons.settings_outlined, active: true),
+            label: l10n.tabSettings,
           ),
         ],
       ),

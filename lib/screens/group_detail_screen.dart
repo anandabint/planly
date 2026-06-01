@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../controllers/item_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/group_totals.dart';
 import '../models/item.dart';
 import '../providers/group_providers.dart';
@@ -23,12 +24,13 @@ class GroupDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final group = ref.watch(groupByIdProvider(groupId));
 
     if (group == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Grup tidak ditemukan.')),
+        body: Center(child: Text(l10n.groupNotFound)),
       );
     }
 
@@ -52,7 +54,7 @@ class GroupDetailScreen extends ConsumerWidget {
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
-            tooltip: 'Export grup',
+            tooltip: l10n.exportGroupTooltip,
             onSelected: (value) async {
               final messenger = ScaffoldMessenger.of(context);
               final items =
@@ -66,36 +68,38 @@ class GroupDetailScreen extends ConsumerWidget {
                   await SharePlus.instance.share(
                     ShareParams(
                       files: [XFile(path)],
-                      text: 'Export ${group.title}',
+                      text: l10n.exportShareSubject(group.title),
                     ),
                   );
                 } catch (e) {
                   messenger.showSnackBar(
-                    SnackBar(content: Text('Gagal export Excel: $e')),
+                    SnackBar(
+                      content: Text(l10n.excelExportFailed(e.toString())),
+                    ),
                   );
                 }
               }
             },
-            itemBuilder: (context) => const <PopupMenuEntry<String>>[
+            itemBuilder: (context) => <PopupMenuEntry<String>>[
               PopupMenuItem(
                 value: 'text',
                 child: ListTile(
-                  leading: Icon(Icons.text_snippet_outlined),
-                  title: Text('Export teks'),
+                  leading: const Icon(Icons.text_snippet_outlined),
+                  title: Text(l10n.exportText),
                 ),
               ),
               PopupMenuItem(
                 value: 'excel',
                 child: ListTile(
-                  leading: Icon(Icons.table_chart_outlined),
-                  title: Text('Export Excel'),
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: Text(l10n.exportExcel),
                 ),
               ),
             ],
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Edit grup',
+            tooltip: l10n.editGroupTooltip,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -114,7 +118,7 @@ class GroupDetailScreen extends ConsumerWidget {
               loading: () =>
               const Center(child: CircularProgressIndicator()),
               error: (error, _) =>
-                  Center(child: Text('Gagal memuat: $error')),
+                  Center(child: Text(l10n.loadFailed(error.toString()))),
               data: (items) {
                 if (items.isEmpty) {
                   return _EmptyItems();
@@ -151,14 +155,15 @@ class _SummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       child: Row(
         children: [
-          _SummaryCell(label: 'Belum bayar', value: totals.unpaid),
-          _SummaryCell(label: 'Sudah bayar', value: totals.paid),
-          _SummaryCell(label: 'Total', value: totals.total, emphasize: true),
+          _SummaryCell(label: l10n.unpaid, value: totals.unpaid),
+          _SummaryCell(label: l10n.paid, value: totals.paid),
+          _SummaryCell(label: l10n.total, value: totals.total, emphasize: true),
         ],
       ),
     );
@@ -218,6 +223,7 @@ class _ItemTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final controller = ref.read(itemControllerProvider.notifier);
     final paidStyle = item.isPaid
         ? const TextStyle(
@@ -245,9 +251,9 @@ class _ItemTile extends ConsumerWidget {
           await controller.delete(item.id);
           final snackBar = messenger.showSnackBar(
             SnackBar(
-              content: Text('"${item.name}" dihapus'),
+              content: Text(l10n.itemDeleted(item.name)),
               action: SnackBarAction(
-                label: 'Urungkan',
+                label: l10n.undo,
                 onPressed: () => controller.restore(item),
               ),
             ),
@@ -323,6 +329,7 @@ class _ItemTile extends ConsumerWidget {
 class _EmptyItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return Center(
       child: Padding(
@@ -333,7 +340,7 @@ class _EmptyItems extends StatelessWidget {
             Icon(Icons.checklist_outlined, size: 64, color: color),
             const SizedBox(height: 16),
             Text(
-              'Belum ada item.\nTekan + untuk menambah item.',
+              l10n.itemsEmpty,
               textAlign: TextAlign.center,
               style: TextStyle(color: color),
             ),

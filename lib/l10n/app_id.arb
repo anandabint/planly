@@ -1,0 +1,195 @@
+{
+  "@@locale": "id",
+
+  "appName": "Planly",
+
+  "save": "Simpan",
+  "cancel": "Batal",
+  "delete": "Hapus",
+  "deleteAll": "Hapus semua",
+  "close": "Tutup",
+  "yes": "Ya",
+  "undo": "Urungkan",
+  "duplicate": "Duplikat",
+
+  "unpaid": "Belum bayar",
+  "paid": "Sudah bayar",
+  "total": "Total",
+  "urgent": "Mendesak",
+
+  "loadFailed": "Gagal memuat: {error}",
+  "@loadFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "excelExportFailed": "Gagal export Excel: {error}",
+  "@excelExportFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "tabTasks": "Tugas",
+  "tabFinance": "Keuangan",
+  "tabGroups": "Grup",
+  "tabSettings": "Pengaturan",
+
+  "groupsEmpty": "Belum ada grup.\nTekan + untuk membuat grup baru.",
+  "urgentItemsCount": "{count, plural, other{{count} item}}",
+  "@urgentItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "unpaidColon": "Belum bayar: {amount}",
+  "@unpaidColon": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "groupDuplicated": "Grup diduplikat",
+  "deleteGroupTitle": "Hapus grup?",
+  "deleteGroupMessage": "Grup \"{title}\" beserta semua item di dalamnya akan dihapus permanen.",
+  "@deleteGroupMessage": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "greetingMorning": "Selamat pagi ☀️",
+  "greetingAfternoon": "Selamat siang 🌤️",
+  "greetingEvening": "Selamat sore 🌅",
+  "greetingNight": "Selamat malam 🌙",
+
+  "groupNotFound": "Grup tidak ditemukan.",
+  "exportGroupTooltip": "Export grup",
+  "exportText": "Export teks",
+  "exportExcel": "Export Excel",
+  "editGroupTooltip": "Edit grup",
+  "exportShareSubject": "Export {title}",
+  "@exportShareSubject": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "itemDeleted": "\"{name}\" dihapus",
+  "@itemDeleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "itemsEmpty": "Belum ada item.\nTekan + untuk menambah item.",
+
+  "newGroup": "Grup Baru",
+  "editGroup": "Edit Grup",
+  "groupNameLabel": "Nama grup",
+  "groupNameHint": "mis. Belanja Bulanan",
+  "groupNameRequired": "Nama grup wajib diisi",
+  "labelColor": "Warna label",
+
+  "newItem": "Item Baru",
+  "editItem": "Edit Item",
+  "itemNameLabel": "Nama item",
+  "itemNameHint": "mis. Beras 5kg",
+  "itemNameRequired": "Nama item wajib diisi",
+  "costLabel": "Biaya (opsional)",
+  "costHelper": "Kosongkan jika biaya belum diketahui",
+  "pickDueDateHelp": "Pilih tanggal jatuh tempo",
+  "reminder": "Pengingat",
+  "dueDateLabel": "Tanggal jatuh tempo (opsional)",
+  "notSet": "Tidak diatur",
+  "clearDateTooltip": "Hapus tanggal",
+  "remindH7Title": "Ingatkan H-7",
+  "remindH7Subtitle": "7 hari sebelum",
+  "remindH3Title": "Ingatkan H-3",
+  "remindH3Subtitle": "3 hari sebelum",
+  "remindH1Title": "Ingatkan H-1",
+  "remindH1Subtitle": "Sehari sebelum",
+  "remindH0Title": "Ingatkan hari H",
+  "remindH0Subtitle": "Pada tanggal jatuh tempo",
+  "priority": "Prioritas",
+  "priorityNone": "Tidak mendesak",
+  "priorityNormal": "Normal",
+  "priorityUrgent": "Mendesak",
+  "paymentProofPhoto": "Foto bukti bayar",
+  "addPhoto": "Tambah Foto",
+  "removePhotoTooltip": "Hapus foto",
+  "camera": "Kamera",
+  "gallery": "Galeri",
+
+  "financeTitle": "Keuangan",
+  "summaryPerGroup": "Ringkasan per grup",
+  "grandTotal": "Total keseluruhan",
+  "urgentItemsLabel": "{count, plural, other{{count} item mendesak}}",
+  "@urgentItemsLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "itemsPaidProgress": "{paid}/{total} item lunas",
+  "@itemsPaidProgress": {
+    "placeholders": {
+      "paid": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "unpaidAmount": "Belum bayar {amount}",
+  "@unpaidAmount": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "financeEmpty": "Belum ada grup.\nBuat grup untuk melihat ringkasan keuangan.",
+
+  "tasksTitle": "Tugas",
+  "filterAll": "Semua",
+  "filterUrgent": "Mendesak",
+  "filterDueSoon": "Jatuh Tempo",
+  "filterUnpaid": "Belum Bayar",
+  "tasksEmptyAll": "Tidak ada tugas.\nSemua item sudah lunas 🎉",
+  "tasksEmptyUrgent": "Tidak ada item mendesak.",
+  "tasksEmptyDueSoon": "Tidak ada item dengan tenggat.",
+  "tasksEmptyUnpaid": "Tidak ada item yang belum dibayar.",
+  "totalUnpaid": "Total belum bayar",
+  "itemMarkedPaid": "\"{name}\" ditandai lunas",
+  "@itemMarkedPaid": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+
+  "settingsTitle": "Pengaturan",
+  "sectionDisplay": "Tampilan",
+  "darkMode": "Mode gelap",
+  "language": "Bahasa",
+  "sectionNotifications": "Notifikasi",
+  "enableNotifications": "Aktifkan notifikasi",
+  "reminderHour": "Jam pengingat hari-H",
+  "sectionData": "Data",
+  "exportAllExcel": "Export semua grup ke Excel",
+  "deleteAllData": "Hapus semua data",
+  "sectionAbout": "Tentang",
+  "appNameLabel": "Nama aplikasi",
+  "version": "Versi",
+  "developer": "Developer",
+  "license": "Lisensi",
+  "privacyPolicy": "Kebijakan privasi",
+  "sectionOther": "Lainnya",
+  "reportBug": "Laporkan bug",
+  "rateApp": "Beri rating aplikasi",
+  "comingSoonPlayStore": "Segera hadir di Play Store",
+  "noDataToExport": "Belum ada data untuk diexport",
+  "exportAllShareText": "Export semua grup Planly",
+  "deleteAllTitle": "Hapus semua data?",
+  "deleteAllMessage": "Yakin ingin menghapus semua grup dan item?",
+  "cannotBeUndoneTitle": "Tidak bisa dibatalkan",
+  "deleteAllConfirmMessage": "Semua data akan dihapus permanen dan tidak bisa dibatalkan. Lanjutkan?",
+  "allDataDeleted": "Semua data telah dihapus",
+  "cannotOpenUrl": "Tidak bisa membuka {url}",
+  "@cannotOpenUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "privacyPolicyBody": "Semua data tersimpan lokal di perangkat Anda. Tidak ada data yang dikirim ke server."
+}

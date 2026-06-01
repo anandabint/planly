@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../controllers/item_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/item.dart';
 import '../providers/group_providers.dart';
 import '../providers/item_providers.dart';
@@ -12,12 +14,19 @@ import 'group_detail_screen.dart';
 /// Filter yang tersedia di tab Tugas.
 enum _TaskFilter { all, urgent, dueSoon, unpaid }
 
-const _filterLabels = {
-  _TaskFilter.all: 'Semua',
-  _TaskFilter.urgent: 'Mendesak',
-  _TaskFilter.dueSoon: 'Jatuh Tempo',
-  _TaskFilter.unpaid: 'Belum Bayar',
-};
+/// Label filter mengikuti bahasa aktif.
+String _filterLabel(AppLocalizations l10n, _TaskFilter f) {
+  switch (f) {
+    case _TaskFilter.all:
+      return l10n.filterAll;
+    case _TaskFilter.urgent:
+      return l10n.filterUrgent;
+    case _TaskFilter.dueSoon:
+      return l10n.filterDueSoon;
+    case _TaskFilter.unpaid:
+      return l10n.filterUnpaid;
+  }
+}
 
 /// Tab Tasks: seluruh item belum lunas dari semua grup dalam satu daftar,
 /// dengan filter dan urutan mendesak → tenggat terdekat → sisanya.
@@ -33,16 +42,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final groupsAsync = ref.watch(groupsStreamProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tugas'),
+        title: Text(l10n.tasksTitle),
         bottom: _buildFilterBar(context),
       ),
       body: groupsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('Gagal memuat: $error')),
+        error: (error, _) =>
+            Center(child: Text(l10n.loadFailed(error.toString()))),
         data: (groups) {
           // Nama grup untuk subtitle tiap item.
           final groupNameById = {for (final g in groups) g.id: g.title};
@@ -60,7 +71,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
           final visible = _applyFilter(base);
           if (visible.isEmpty) {
-            return _EmptyState(message: _emptyMessage(_filter));
+            return _EmptyState(message: _emptyMessage(l10n, _filter));
           }
 
           final showTotal = _filter == _TaskFilter.unpaid;
@@ -96,6 +107,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   /// Barisan filter chip di bawah judul AppBar.
   PreferredSizeWidget _buildFilterBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return PreferredSize(
       preferredSize: const Size.fromHeight(56),
       child: SizedBox(
@@ -108,7 +120,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(_filterLabels[f]!),
+                  label: Text(_filterLabel(l10n, f)),
                   selected: _filter == f,
                   onSelected: (_) => setState(() => _filter = f),
                 ),
@@ -137,16 +149,16 @@ int _compareDefault(Item a, Item b) {
   return a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
 
-String _emptyMessage(_TaskFilter filter) {
+String _emptyMessage(AppLocalizations l10n, _TaskFilter filter) {
   switch (filter) {
     case _TaskFilter.all:
-      return 'Tidak ada tugas.\nSemua item sudah lunas 🎉';
+      return l10n.tasksEmptyAll;
     case _TaskFilter.urgent:
-      return 'Tidak ada item mendesak.';
+      return l10n.tasksEmptyUrgent;
     case _TaskFilter.dueSoon:
-      return 'Tidak ada item dengan tenggat.';
+      return l10n.tasksEmptyDueSoon;
     case _TaskFilter.unpaid:
-      return 'Tidak ada item yang belum dibayar.';
+      return l10n.tasksEmptyUnpaid;
   }
 }
 
@@ -171,6 +183,7 @@ class _TotalHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final total = items.fold<int>(0, (sum, i) => sum + (i.cost ?? 0));
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -183,7 +196,7 @@ class _TotalHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Total belum bayar',
+            l10n.totalUnpaid,
             style: theme.textTheme.labelLarge
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
@@ -210,6 +223,7 @@ class _TaskCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final days = item.daysUntilDue;
     // Tenggat dekat (<= 3 hari) atau terlewat ditandai merah.
     final dueColor = (days != null && days <= 3)
@@ -277,7 +291,8 @@ class _TaskCard extends ConsumerWidget {
                                           size: 14, color: dueColor),
                                       const SizedBox(width: 4),
                                       Text(
-                                        _formatDate(item.dueDate!),
+                                        DateFormat.yMMMd(locale)
+                                            .format(item.dueDate!),
                                         style: theme.textTheme.labelMedium
                                             ?.copyWith(color: dueColor),
                                       ),
@@ -310,14 +325,15 @@ class _TaskCard extends ConsumerWidget {
 
   /// Tandai lunas dari daftar tugas; tampilkan snackbar dengan opsi urungkan.
   void _markPaid(BuildContext context, WidgetRef ref, bool paid) {
+    final l10n = AppLocalizations.of(context)!;
     final notifier = ref.read(itemControllerProvider.notifier);
     notifier.setPaid(item.id, paid);
     if (paid) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('"${item.name}" ditandai lunas'),
+          content: Text(l10n.itemMarkedPaid(item.name)),
           action: SnackBarAction(
-            label: 'URUNGKAN',
+            label: l10n.undo.toUpperCase(),
             onPressed: () => notifier.setPaid(item.id, false),
           ),
         ),
@@ -355,11 +371,4 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Format tanggal ringkas Bahasa Indonesia (mis. "15 Jun 2026"), tanpa
-/// bergantung pada inisialisasi locale intl.
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-];
-
-String _formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+// Format tanggal mengikuti locale aktif lewat DateFormat (paket intl).
